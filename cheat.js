@@ -5,7 +5,7 @@
   window.__extLoaded = true;
 
   var KEY = 'turtle_god', KEY_UID = 'turtle_god_uid';
-  var DIGEST = '17e359bbb4f6f2429ce41c37a263f91806c59aa43c1b0cfc9ebf8fdca0e544ea'; // 校验值
+  var DIGEST = '703078aa087bf342fff6c0cf78dda8f759a083059aba81ee7ceaffb9a6e7e1ad'; // 校验值
   var LINK = 'a[href*="beian.miit.gov.cn"]';
   var TAPS = 7, GAP = 600, SPAN = 3500;
 
