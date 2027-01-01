@@ -5,7 +5,7 @@
    - /api/ 请求：永不缓存（游戏数据必须实时）
    更新：每次发新版时改 CACHE 版本号即可强制换新缓存
 */
-const CACHE = 'turtle-soup-v11';
+const CACHE = 'turtle-soup-v12';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,8 @@ const STATIC_ASSETS = [
   './community.html',
   './create.html',
   './play.html',
+  './profile.html',
+  './works.html',
   './theme.css',
   './icon-192.png',
   './icon-512.png',
@@ -59,7 +61,7 @@ self.addEventListener('fetch', (e) => {
           (url.pathname === '/' || url.pathname.endsWith('/index.html'))
             ? caches.match(req).then((hit) => hit || caches.match('./index.html'))
             : caches.match(req).then((hit) => hit || new Response(
-                '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:PingFang SC,sans-serif;background:#12122e;color:#e8c98a;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center"><div style="font-size:40px;margin-bottom:12px">📡</div><div>网络连接失败，请检查网络后刷新重试</div></div></body>',
+                '<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body style="font-family:PingFang SC,sans-serif;background:#161009;color:#eabb79;display:flex;align-items:center;justify-content:center;height:100vh;margin:0"><div style="text-align:center"><svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#d0901e" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-bottom:12px"><path d="M5 12.5a10 10 0 0 1 14 0M8.2 15.8a5.4 5.4 0 0 1 7.6 0M12 19.2h.01M4 4l16 16"/></svg><div>网络连接失败，请检查网络后刷新重试</div></div></body>',
                 { headers: { 'Content-Type': 'text/html; charset=utf-8' }, status: 503 }
               ))
         )
