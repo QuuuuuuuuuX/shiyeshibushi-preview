@@ -44,11 +44,11 @@
     }).catch(function () {});
   }
 
-  // 注入微信 JSSDK（国内 CDN）
+  // 注入微信 JSSDK（自托管，官方 1.6.0 原文件）
   function loadSdk() {
     if (window.wx) { initWxShare(); return; }
     var s = document.createElement('script');
-    s.src = 'https://res.wx.qq.com/open/js/jweixin-1.6.0.js';
+    s.src = './vendor/jweixin-1.6.0.js';
     s.onload = initWxShare;
     document.head.appendChild(s);
   }

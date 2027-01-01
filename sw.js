@@ -5,7 +5,7 @@
    - /api/ 请求：永不缓存（游戏数据必须实时）
    更新：每次发新版时改 CACHE 版本号即可强制换新缓存
 */
-const CACHE = 'turtle-soup-v12';
+const CACHE = 'turtle-soup-v13';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -17,6 +17,8 @@ const STATIC_ASSETS = [
   './profile.html',
   './works.html',
   './theme.css',
+  './wx_share.js',
+  './vendor/jweixin-1.6.0.js',
   './icon-192.png',
   './icon-512.png',
   './icon-180.png',
