@@ -110,7 +110,7 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
   .daily-desc{
     order:4; flex:1 1 calc(100% - 40px); min-width:0;
     font-family:var(--font-display); font-size:var(--text-lg); font-weight:700;
-    line-height:1.5; letter-spacing:.02em; text-wrap:balance;
+    line-height:1.5; letter-spacing:.02em; word-break:keep-all; overflow-wrap:anywhere;
     text-indent:-.5em; /* 抵消《 的左侧空白，与上行图标对齐 */
   }
   .mode-arrow{ order:5; flex:0 0 auto; font-size:var(--text-xl); line-height:1; color:var(--gold-light); }
