@@ -207,7 +207,7 @@ function renderChat(){
   box.innerHTML=chatLog.map(m=>{
     if(m.guess){
       return '<div class="msg msg-q">'+icoTag('crystal-ball')+' '+esc(m.q)+'</div>'+
-        '<div class="msg-guess-ans '+(m.correct?'ok':'fail')+'">'+esc(m.a)+'</div>';
+        '<div class="msg-guess-ans '+(m.correct?'ok':'fail')+'">'+renderIcons(esc(m.a))+'</div>'; // 先转义再换图标，顺序不可颠倒
     }
     if(m.q){
       return '<div class="msg msg-q">'+esc(m.q)+'</div>'+
@@ -276,20 +276,20 @@ async function submitGuess(){
     const j=await r.json();
     const last=chatLog[chatLog.length-1];
     if(j.correct){
-      last.a=icoTag('check')+' 猜中汤底！'; last.correct=true; solved=true;
+      last.a='✅ 猜中汤底！'; last.correct=true; solved=true;
       // 显示完整真相
       $('solvedBanner').innerHTML=icoTag('party')+' <b>猜中汤底！</b><br>'+esc(j.feedback||'完全正确！');
       $('solvedBanner').classList.add('show','pop');
       $('truthCard').classList.add('show');
       $('guessBtn').disabled=true;
     } else {
-      last.a=icoTag('cross')+' 未猜中：'+(j.feedback||'再想想');
+      last.a='❌ 未猜中：'+(j.feedback||'再想想');
       last.correct=false;
     }
     renderChat();
   } catch(e){
     const last=chatLog[chatLog.length-1];
-    last.a=icoTag('cross')+' 请求失败'; last.correct=false;
+    last.a='❌ 请求失败'; last.correct=false;
     renderChat();
   }
 }
