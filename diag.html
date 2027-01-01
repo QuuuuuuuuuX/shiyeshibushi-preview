@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>诊断</title>
+<style>
+body{font-family:monospace;max-width:600px;margin:40px auto;padding:20px;background:#0d0d18;color:#e0d6c2}
+.pass{color:#6bae6b}.fail{color:#d4726a}.info{color:#7eb8da}
+div{margin:12px 0;padding:12px;background:#151528;border-radius:8px}
+</style>
+</head>
+<body>
+<h2>海龟汤连接诊断</h2>
+<div id="s1">1. 页面加载：<span class="info">检测中...</span></div>
+<div id="s2">2. fetch /api/ping：<span class="info">检测中...</span></div>
+<div id="s3">3. ping 响应内容：<span class="info">检测中...</span></div>
+<div id="s4">4. fetch /game.html：<span class="info">检测中...</span></div>
+<div id="result"></div>
+
+<script>
+document.getElementById('s1').innerHTML='1. 页面加载：<span class="pass">✓ 正常</span>';
+
+fetch('/api/ping')
+.then(r=>{
+  document.getElementById('s2').innerHTML='2. fetch /api/ping：<span class="pass">✓ HTTP '+r.status+'</span>';
+  return r.json().catch(()=>({}));
+})
+.then(j=>{
+  document.getElementById('s3').innerHTML='3. ping 响应：<span class="pass">✓ '+JSON.stringify(j)+'</span>';
+  if(j.ok) document.getElementById('result').innerHTML='<b class="pass">✓ 一切正常！AI 应该可以在线。</b>';
+  else document.getElementById('result').innerHTML='<b class="fail">✗ API Key 未配置</b>';
+})
+.catch(e=>{
+  document.getElementById('s2').innerHTML='2. fetch /api/ping：<span class="fail">✗ 失败: '+e.message+'</span>';
+  document.getElementById('result').innerHTML='<b class="fail">✗ 无法连接后端。请确认服务器已启动。<br>建议：终端运行 python3 server.py，或双击 start.command</b>';
+});
+
+fetch('/game.html').then(r=>{
+  document.getElementById('s4').innerHTML='4. fetch /game.html：<span class="pass">✓ HTTP '+r.status+'</span>';
+}).catch(e=>{
+  document.getElementById('s4').innerHTML='4. fetch /game.html：<span class="fail">✗ '+e.message+'</span>';
+});
+</script>
+</body>
+</html>

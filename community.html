@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>是也不是 · 社区</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#100e0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="是也不是">
+<script>
+window.addEventListener('load',function(){if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}});
+</script>
+<link rel="preconnect" href="https://fonts.loli.net">
+<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
+<link href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════════
+     Impeccable Design System — 社区页
+     ═══════════════════════════════════════════ */
+
+  :root{
+    --hue: 75;
+    --gold: #d0901e;
+    --gold-light: #eabb79;
+    --gold-dim: #6f4e1a;
+    --ink: #e6dcd0;
+    --muted: #857867;
+    --muted-dim: #554b3e;
+    --bg-deep: #0f0801;
+    --card: #190f03;
+    --line: rgba(113, 96, 74, 0.3);
+    --line-strong: rgba(116, 95, 67, 0.5);
+
+    --red: #bd413f;
+    --green: #419547;
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.35);
+    --shadow-glow: 0 0 20px rgba(208, 144, 30, 0.15);
+
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    --ease-out-quint: cubic-bezier(0.2, 1, 0.4, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+    --duration-instant: 100ms;
+    --duration-fast: 220ms;
+    --duration-normal: 350ms;
+
+    --font-display: 'Noto Serif SC', 'LXGW WenKai', serif;
+    --font-body: 'LXGW WenKai', 'PingFang SC', sans-serif;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-full: 999px;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+  body{
+    font-family: var(--font-body);
+    color: var(--ink); min-height:100vh;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(101, 131, 163, 0.07) 0%, transparent 50%),
+      linear-gradient(180deg, #070200 0%, #100700 40%, #130c03 100%);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap{ max-width:680px; margin:0 auto; padding: calc(env(safe-area-inset-top) + 18px) 20px 44px; }
+
+  .top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; gap:10px; flex-wrap:wrap; }
+  .top h1{
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.8vw, 24px);
+    color: var(--gold-light);
+    font-weight:700;
+    letter-spacing:0.5px;
+    margin:0 auto;
+  }
+  .top .right{ display:flex; gap:9px; }
+  /* ── 返回按钮（统一导航） ── */
+  .back-link{
+    color: var(--muted);
+    text-decoration:none;
+    font-size: clamp(12px, 1.5vw, 13px);
+    padding:6px 14px;
+    border:1px solid var(--line);
+    border-radius: var(--radius-full);
+    transition: all var(--duration-instant) var(--ease-out-quart);
+    font-weight:500;
+    white-space:nowrap;
+  }
+  .back-link:hover{
+    color: var(--gold-light);
+    border-color: var(--gold);
+    background: rgba(208,144,30,.06);
+  }
+
+  /* ── 按钮系统 ── */
+  .btn{
+    display:inline-block;
+    border:none;
+    cursor:pointer;
+    font-family: inherit;
+    font-weight:600;
+    background: linear-gradient(135deg, var(--gold), #845a0f);
+    color: var(--bg-deep);
+    font-size: clamp(13px, 1.5vw, 14px);
+    padding:10px 18px;
+    border-radius: var(--radius-md);
+    text-decoration:none;
+    transition: all var(--duration-instant) var(--ease-out-quart);
+    position:relative;
+    overflow:hidden;
+    letter-spacing:0.3px;
+  }
+  .post-btn{
+    font-size: clamp(14px, 1.8vw, 16px);
+    padding:12px 24px;
+    box-shadow: 0 4px 16px rgba(208,144,30,0.3);
+  }
+  .post-btn:hover{ transform:translateY(-1px); }
+  .btn::after{    content:'';
+    position:absolute;
+    inset:0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent);
+    opacity:0;
+    transition: opacity var(--duration-fast) var(--ease-out-quart);
+  }
+  .btn:hover::after{ opacity:1; transform: translateY(-1px); box-shadow: var(--shadow-glow); }
+  .btn:active{ transform: scale(0.98); }
+
+  .btn-ghost{
+    background: transparent;
+    border:1.5px solid var(--line);
+    color: var(--muted);
+    font-weight:500;
+  }
+  .btn-ghost:hover{
+    color: var(--gold-light);
+    border-color: rgba(188, 152, 101, 0.35);
+    background: rgba(173, 155, 131, 0.04);
+    box-shadow: none !important;
+  }
+
+  .stats{
+    font-size: clamp(11px, 1.4vw, 12px);
+    color: var(--muted);
+    margin-bottom:18px;
+    letter-spacing:0.3px;
+  }
+
+  /* ── 帖子卡片 ── */
+  .post{
+    background: var(--card);
+    border:1px solid var(--line);
+    border-radius: var(--radius-lg);
+    padding:20px;
+    margin-bottom:15px;
+    transition:
+      transform var(--duration-fast) var(--ease-out-quart),
+      border-color var(--duration-fast) var(--ease-out-quart),
+      box-shadow var(--duration-fast) var(--ease-out-quart);
+    animation: postIn var(--duration-normal) var(--ease-out-quint) both;
+  }
+  .post:nth-child(even){ animation-delay: 60ms; }
+  @keyframes postIn{
+    0%{ opacity:0; transform: translateY(14px) scale(0.98); }
+    100%{ opacity:1; transform: translateY(0) scale(1); }
+  }
+
+  .post:hover{
+    border-color: rgba(188, 152, 101, 0.4);
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+  }
+
+  .post-head{ display:flex; align-items:center; gap:11px; margin-bottom:11px; }
+  .avatar{
+    width:38px; height:38px;
+    border-radius:50%;
+    background: linear-gradient(135deg, rgba(188, 152, 101, 0.2), rgba(173, 155, 131, 0.05));
+    border:1.5px solid rgba(188, 152, 101, 0.25);
+    display:flex; align-items:center; justify-content:center;
+    font-size:19px;
+    flex-shrink:0;
+  }
+  .author{ font-size: clamp(14px, 1.7vw, 15px); color: var(--gold-light); font-weight:600; }
+  .time{ font-size: clamp(10px, 1.3vw, 11px); color: var(--muted); }
+
+  .post-content{
+    font-size: clamp(13px, 1.6vw, 14px);
+    color: var(--ink);
+    line-height:1.75;
+    margin-bottom:13px;
+    white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  /* ── 汤面卡片（帖子内嵌）── */
+  .soup-card{
+    background: rgba(16, 7, 0, 0.7);
+    border:1px solid rgba(188, 152, 101, 0.2);
+    border-radius: var(--radius-md);
+    padding:16px;
+    margin-bottom:13px;
+  }
+  .soup-card .st{
+    font-family: var(--font-display);
+    font-size: clamp(14px, 1.8vw, 15px);
+    font-weight:600;
+    color: var(--gold-light);
+    margin-bottom:7px;
+  }
+  .soup-card .ss{
+    font-size: clamp(12px, 1.5vw, 13px);
+    color: var(--muted);
+    line-height:1.75;
+    margin-bottom:11px;
+    display:-webkit-box;
+    -webkit-line-clamp:3;
+    -webkit-box-orient:vertical;
+    overflow:hidden;
+  }
+  .soup-card .badges{ display:flex; gap:7px; flex-wrap:wrap; margin-bottom:11px; }
+
+  .badge{
+    font-size: clamp(10px, 1.2vw, 11px);
+    padding:3px 10px;
+    border-radius: 7px;
+    border:1.5px solid var(--line);
+    color: var(--muted);
+    font-weight:500;
+  }
+  .badge.diff{ color: var(--gold); border-color: rgba(188, 152, 101, 0.28); }
+
+  .post-actions{ display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
+  .mini-btn{
+    display:inline-block;
+    padding:8px 16px;
+    border:1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    font-size: clamp(12px, 1.5vw, 13px);
+    cursor:pointer;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
+    text-decoration:none;
+    transition: all var(--duration-instant) var(--ease-out-quart);
+    font-weight:500;
+  }
+  .mini-btn:hover{
+    color: var(--gold-light);
+    border-color: rgba(188, 152, 101, 0.35);
+    background: rgba(173, 155, 131, 0.06);
+    transform: translateY(-1px);
+  }
+  .mini-btn.play{
+    background: linear-gradient(135deg, var(--gold), #845a0f);
+    color: var(--bg-deep);
+    border:none;
+    font-weight:700;
+  }
+  .mini-btn.play:hover{ filter:brightness(1.06); color: var(--bg-deep); }
+  .mini-btn.liked{ color: var(--red); border-color: rgba(173, 82, 77, 0.3); }
+  .mini-btn.report{ margin-left:auto; }
+  .mini-btn.report:hover{ color: var(--red); border-color: rgba(173, 82, 77, 0.3); }
+
+  .empty{
+    text-align:center;
+    padding:64px 22px;
+    color: var(--muted);
+  }
+  .empty .big{ font-size:52px; margin-bottom:14px; }
+
+  @keyframes toastUp{
+    0%{ opacity:0; transform: translateX(-50%) translateY(10px); }
+    100%{ opacity:1; transform: translateX(-50%) translateY(0); }
+  }
+
+  /* ═══════════════════════════════════
+     模态框
+     ═══════════════════════════════════ */
+  .mask{
+    position:fixed;
+    inset:0;
+    background: rgba(0, 0, 0, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index:200;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+  }
+  .mask.show{ display:flex; animation: maskFadeIn var(--duration-fast) var(--ease-out-quart); }
+  @keyframes maskFadeIn{ 0%{opacity:0} 100%{opacity:1} }
+
+  .box{
+    width:min(440px,100%);
+    max-height:90vh;
+    overflow-y:auto;
+    background: var(--card);
+    border:1.5px solid rgba(188, 152, 101, 0.28);
+    border-radius: var(--radius-xl);
+    padding:22px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    animation: boxSlideUp var(--duration-normal) var(--ease-out-expo);
+  }
+  @keyframes boxSlideUp{
+    0%{ opacity:0; transform: translateY(30px) scale(0.96); }
+    100%{ opacity:1; transform: translateY(0) scale(1); }
+  }
+  .box h2{
+    font-family: var(--font-display);
+    font-size: clamp(16px, 2vw, 17px);
+    color: var(--gold-light);
+    margin-bottom:16px;
+    font-weight:600;
+  }
+
+  textarea{
+    width:100%;
+    background: rgba(16, 7, 0, 0.8);
+    border:1.5px solid var(--line);
+    border-radius: var(--radius-md);
+    color: var(--ink);
+    font-size: clamp(13px, 1.6vw, 14px);
+    padding:12px 14px;
+    outline:none;
+    font-family: inherit;
+    line-height:1.65;
+    resize:vertical;
+    transition: all var(--duration-fast) var(--ease-out-quart);
+  }
+  textarea:focus{
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
+  }
+  textarea::placeholder{ color: var(--muted-dim); }
+
+  .field-lb{ font-size: clamp(11px, 1.4vw, 12px); color: var(--muted); margin:14px 0 7px; font-weight:500; }
+
+  .soup-pick{
+    background: rgba(16, 7, 0, 0.6);
+    border:1.5px solid var(--line);
+    border-radius: var(--radius-md);
+    padding:11px;
+    max-height:190px;
+    overflow-y:auto;
+  }
+  .soup-pick .item{
+    padding:9px 12px;
+    border-radius: var(--radius-sm);
+    cursor:pointer;
+    font-size: clamp(12px, 1.5vw, 13px);
+    color: var(--ink);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    transition: all var(--duration-instant) var(--ease-out-quart);
+  }
+  .soup-pick .item:hover{ background: rgba(188, 152, 101, 0.1); }
+  .soup-pick .item.sel{ background: rgba(195, 149, 83, 0.14); color: var(--gold-light); font-weight:600; }
+
+  .picked{ margin-top:9px; font-size: clamp(11px, 1.4vw, 12px); color: var(--gold); font-weight:600; }
+
+  .actions{ display:flex; gap:11px; margin-top:18px; }
+  .actions .btn{ flex:1; }
+
+  input[type=text]{
+    width:100%;
+    background: rgba(16, 7, 0, 0.8);
+    border:1.5px solid var(--line);
+    border-radius: var(--radius-md);
+    color: var(--ink);
+    font-size: clamp(13px, 1.6vw, 14px);
+    padding:11px 14px;
+    outline:none;
+    font-family:inherit;
+    transition: all var(--duration-fast) var(--ease-out-quart);
+  }
+  input[type=text]:focus{
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
+  }
+  input[type=text]::placeholder{ color: var(--muted-dim); }
+
+  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* ═══════════════════════════════════
+     移动端适配
+     ═══════════════════════════════════ */
+  @media(max-width:520px){
+    .wrap{ padding:14px 14px 36px; }
+    .top h1{ font-size:19px; }
+    .top .right{ gap:7px; }
+    .btn{ padding:9px 15px; font-size:13px; }
+    .btn-ghost{ padding:8px 13px; font-size:12px; }
+    .post{ padding:16px; border-radius: var(--radius-md); margin-bottom:12px; }
+    .avatar{ width:34px; height:34px; font-size:17px; }
+    .post-content{ font-size:13px; }
+    .soup-card{ padding:13px; }
+    .mini-btn{ padding:7px 13px; font-size:12px; }
+    .box{ padding:18px; border-radius: var(--radius-lg); }
+    textarea{ font-size:16px!important; } /* 防 iOS 缩放 */
+  }
+
+  /* ═══════════════════════════════════
+     无障碍：减少动画
+     ═══════════════════════════════════ */
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    html{ scroll-behavior:auto; }
+  }
+
+  :focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  :focus:not(:focus-visible){ outline:none; }
+</style>
+
+<meta name="description" content="海龟汤玩家社区：围观大家的作品、发帖交流推理心得、举报违规内容。">
+<meta name="keywords" content="海龟汤,社区,玩家创作,推理交流,海龟汤分享">
+<meta property="og:title" content="是也不是 · 社区">
+<meta property="og:description" content="海龟汤玩家社区：围观大家的作品、发帖交流推理心得、举报违规内容。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aihgt.site/community.html">
+<meta property="og:image" content="https://aihgt.site/icon-512.png">
+<link rel="stylesheet" href="tabbar.css">
+<script src="wx_share.js"></script>
+<script src="common.js"></script>
+<script>
+/* SPA 重定向：老链接跳到新版单页对应视图 */
+if (!location.hash && !/^\?(id|code|daily|post)=/.test(location.search)) {
+  location.replace('index.html#/comm');
+}
+</script>
+</head>
+<body class="has-tabbar">
+<div class="wrap">
+  <div class="top">
+    <a class="back-link" href="index.html#/home"><img src="icons/arrow-back.svg" class="ico"> 返回首页</a>
+    <h1>是也不是 · 社区</h1>
+    <div class="right">
+      <button class="btn btn-gold post-btn" onclick="openPost()"><img src="icons/create-pen.svg" class="ico"> 发帖</button>
+      <button class="btn btn-ghost" onclick="openFeedback('建议')"><img src="icons/mail.svg" class="ico"> 反馈</button>
+    </div>
+  </div>
+  <div class="stats" id="stats">加载中…</div>
+  <div id="list"><div class="empty"><div style="font-size:36px;animation:pulse 1.5s infinite"></div><p style="margin-top:10px">加载帖子中…</p></div></div>
+</div>
+
+<!-- 发帖模态框 -->
+<div class="mask" id="postMask" onclick="if(event.target===this)closePost()">
+  <div class="box">
+    <h2><img src="icons/create-pen.svg" class="ico"> 发帖</h2>
+    <textarea id="postContent" rows="4" placeholder="说说你的看法、心得，或者分享一个好玩的经历…"></textarea>
+    <div class="field-lb">附一篇你的作品（可选）</div>
+    <div class="soup-pick" id="soupPick"></div>
+    <div class="picked" id="pickedSoup"></div>
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="closePost()">取消</button>
+      <button class="btn" onclick="submitPost()">发布</button>
+    </div>
+  </div>
+</div>
+
+<!-- 反馈模态框 -->
+<div class="mask" id="fbMask" onclick="if(event.target===this)closeFeedback()">
+  <div class="box">
+    <h2 id="fbTitle"><img src="icons/mail.svg" class="ico"> 反馈</h2>
+    <div class="soup-pick" style="display:flex;gap:8px" id="fbTypes">
+      <button class="mini-btn" data-t="建议" onclick="setFbType('建议')"><img src="icons/bulb.svg" class="ico-sm"> 建议</button>
+      <button class="mini-btn" data-t="举报" onclick="setFbType('举报')"><img src="icons/flag.svg" class="ico-sm"> 举报</button>
+    </div>
+    <div id="fbQuick" style="display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>
+    <textarea id="fbContent" rows="4" placeholder="告诉我们你的建议，或举报违规内容…"></textarea>
+    <div class="field-lb">联系方式（选填，方便我们回复你）</div>
+    <input type="text" id="fbContact" placeholder="微信号 / 邮箱 / 手机号">
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="closeFeedback()">取消</button>
+      <button class="btn" onclick="submitFeedback()">提交</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+const $=id=>document.getElementById(id);
+var pickedSoupId=null, fbType='建议', fbTarget='';
+
+
+function fmtTime(ts){
+  if(!ts) return '';
+  const d=new Date(ts*1000), diff=Date.now()-ts*1000;
+  if(diff<60000) return '刚刚';
+  if(diff<3600000) return Math.floor(diff/60000)+' 分钟前';
+  if(diff<86400000) return Math.floor(diff/3600000)+' 小时前';
+  return (d.getMonth()+1)+'月'+d.getDate()+'日';
+}
+function getDrafts(){
+  try{ return JSON.parse(localStorage.getItem('turtle_drafts')||'[]'); }catch(e){ return []; }
+}
+function getProfile(){
+  try{ const p=localStorage.getItem('turtle_profile'); return p?JSON.parse(p):null; }catch(e){ return null; }
+}
+
+async function loadPosts(){
+  try{
+    const r=await fetch('/api/posts'); const posts=await r.json();
+    $('stats').textContent='共 '+posts.length+' 篇';
+    if(!posts.length){
+      $('list').innerHTML='<div class="empty"><div class="big"><img src="icons/empty-bubble.svg" class="ico-lg"></div><p>还没有帖子</p><p style="font-size:12px;margin-top:8px">点右上角「发帖」，聊聊海龟汤吧</p></div>';
+      return;
+    }
+    $('list').innerHTML=posts.map(p=>{
+      let soupHtml='';
+      if(p.soup){
+        soupHtml='<div class="soup-card">'+
+          '<div class="st">🐢 '+esc(p.soup.title)+'</div>'+
+          '<div class="ss">'+esc(p.soup.surface)+'</div>'+
+          '<div class="badges">'+
+            (p.soup.diff?'<span class="badge diff">'+esc(p.soup.diff)+'</span>':'')+
+            (p.soup.type1?'<span class="badge">'+esc(p.soup.type1)+'</span>':'')+
+            '<span class="badge">▶ '+p.plays+' 人玩过</span>'+
+          '</div>'+
+          '<div class="post-actions"><a class="mini-btn play" href="play.html?id='+esc(p.id)+'"><img src="icons/play.svg" class="ico-sm"> 玩这道汤</a></div>'+
+        '</div>';
+      }
+      return '<div class="post">'+
+        '<div class="post-head"><div class="avatar">'+icoTag(ICON_MAP[p.author_avatar||'🐢'] || 'avatar-turtle','ico-em')+'</div>'+
+          '<div><div class="author">'+esc(p.author)+'</div><div class="time">'+fmtTime(p.ts)+'</div></div></div>'+
+        (p.content?'<div class="post-content">'+esc(p.content)+'</div>':'')+
+        soupHtml+
+        '<div class="post-actions">'+
+          '<button class="mini-btn" onclick="like(\''+esc(p.id)+'\',this)">'+icoTag('face-thumbsup')+' '+p.likes+'</button>'+
+          (myReported().indexOf(p.id)>=0
+            ? '<button class="mini-btn report" disabled><img src="icons/flag.svg" class="ico-sm"> 已举报</button>'
+            : '<button class="mini-btn report" onclick="openFeedback(\'举报\',\''+esc(p.id)+'\')"><img src="icons/flag.svg" class="ico-sm"> 举报</button>')+
+        '</div>'+
+      '</div>';
+    }).join('');
+  }catch(e){
+    $('list').innerHTML='<div class="empty"><div class="big"><img src="icons/warn-triangle.svg" class="ico-lg"></div><p>加载失败：'+esc(e.message)+'</p></div>';
+  }
+}
+
+// ── 发帖 ──
+function openPost(){
+  pickedSoupId=null;
+  $('postContent').value='';
+  $('pickedSoup').textContent='';
+  renderSoupPick();
+  $('postMask').classList.add('show');
+}
+function closePost(){ $('postMask').classList.remove('show'); }
+function renderSoupPick(){
+  const drafts=getDrafts();
+  const box=$('soupPick');
+  if(!drafts.length){
+    box.innerHTML='<div style="font-size:12px;color:var(--muted);padding:7px">暂无作品，先去<a href="create.html" style="color:var(--gold)">创作</a>一篇吧</div>';
+    return;
+  }
+  box.innerHTML=drafts.map(d=>
+    '<div class="item'+(d.id===pickedSoupId?' sel':'')+'" onclick="pickSoup(\''+d.id+'\')">'+
+      '<span>'+esc(d.title)+'</span><span style="font-size:11px;color:var(--muted)">'+esc(d.diff||'')+'</span>'+
+    '</div>'
+  ).join('');
+}
+function pickSoup(id){
+  pickedSoupId = pickedSoupId===id ? null : id;
+  renderSoupPick();
+  const d=getDrafts().find(x=>x.id===id);
+  $('pickedSoup').textContent = pickedSoupId ? '已选：'+d.title : '';
+}
+async function submitPost(){
+  const content=$('postContent').value.trim();
+  const profile=getProfile();
+  let soup=null;
+  if(pickedSoupId){
+    const d=getDrafts().find(x=>x.id===pickedSoupId);
+    if(d) soup={title:d.title,surface:d.surface,truth:d.truth,clues:d.clues,propositions:d.propositions,diff:d.diff,type1:d.type1};
+  }
+  if(!content && !soup){ toast('写点内容或附一篇作品'); return; }
+  const r=await fetch('/api/posts',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({author:profile?profile.name:'匿名玩家',author_avatar:profile?profile.avatar:'🐢',content,soup,uid:(window.playerUid?playerUid():'')})
+  });
+  const j=await r.json();
+  if(j.ok){ toast('✅ 发布成功！'); closePost(); loadPosts(); }
+  else toast(j.error||'发布失败');
+}
+
+// ── 反馈 ──
+var REPORT_REASONS = ['色情低俗','人身攻击','剧透汤底','垃圾广告','其他违规'];
+function renderFbQuick(){
+  const q=$('fbQuick');
+  if(fbType!=='举报'){ q.style.display='none'; return; }
+  q.style.display='flex';
+  q.innerHTML='<span style="font-size:12px;color:var(--muted);align-self:center">快捷理由：</span>'+
+    REPORT_REASONS.map(r=>'<button class="mini-btn" onclick="fbQuickReason(\''+r+'\')">'+r+'</button>').join('');
+}
+function fbQuickReason(r){ $('fbContent').value=r; }
+function myReported(){ try{ return JSON.parse(localStorage.getItem('turtle_reported')||'[]'); }catch(e){ return []; } }
+function openFeedback(type,target){
+  fbType=type; fbTarget=target||'';
+  $('fbTitle').innerHTML = type==='举报' ? '<img src="icons/flag.svg" class="ico"> 举报' : '<img src="icons/mail.svg" class="ico"> 反馈与建议';
+  renderFbQuick();
+  $('fbContent').value='';
+  $('fbContact').value='';
+  $('fbMask').classList.add('show');
+}
+function closeFeedback(){ $('fbMask').classList.remove('show'); }
+function setFbType(t){ fbType=t; $('fbTitle').innerHTML = t==='举报' ? '<img src="icons/flag.svg" class="ico"> 举报' : '<img src="icons/mail.svg" class="ico"> 反馈与建议'; renderFbQuick(); }
+async function submitFeedback(){
+  const content=$('fbContent').value.trim();
+  if(!content){ toast('请填写内容'); return; }
+  const r=await fetch('/api/feedback',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({type:fbType,content,target:fbTarget,contact:$('fbContact').value.trim()})
+  });
+  const j=await r.json();
+  if(j.ok){
+    if(fbType==='举报' && fbTarget){
+      try{
+        const arr=myReported();
+        if(!arr.includes(fbTarget)){ arr.push(fbTarget); localStorage.setItem('turtle_reported', JSON.stringify(arr)); }
+      }catch(e){}
+      toast('✅ 举报已提交，感谢维护社区环境！');
+      loadPosts();
+    } else {
+      toast('✅ 已提交，感谢反馈！');
+    }
+    closeFeedback();
+  }
+  else toast(j.error||'提交失败');
+}
+
+async function like(id,btn){
+  try{
+    await fetch('/api/posts/like',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})});
+    btn.classList.add('liked');
+    toast('感谢点赞！');
+    loadPosts();
+  }catch(e){}
+}
+loadPosts();
+</script>
+
+
+
+
+<div class="icp-footer"><a href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备2026042014号</a></div>
+<style>
+.icp-footer{ text-align:center; padding:18px 16px calc(env(safe-area-inset-bottom) + 14px); font-size:11px; color:var(--muted-dim, #6b6352); letter-spacing:.04em; }
+.icp-footer a{ color:inherit; text-decoration:none; }
+.icp-footer a:hover{ color:var(--gold-light, #e8c98a); }
+</style>
+
+
+<nav class="tabbar">
+  <a class="tabbar-item" href="index.html#/home"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-home.svg)"></span><span class="tab-lbl">首页</span></a>
+  <a class="tabbar-item" href="multiplayer.html"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-room.svg)"></span><span class="tab-lbl">房间</span></a>
+  <a class="tabbar-item active" href="index.html#/comm"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-comm.svg)"></span><span class="tab-lbl">社区</span></a>
+  <a class="tabbar-item" href="index.html#/me"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-me.svg)"></span><span class="tab-lbl">我的</span></a>
+</nav>
+
+<script>
+(function(){
+  var q = new URLSearchParams(location.search);
+  if(q.get('post') === '1'){
+    setTimeout(function(){
+      if(typeof openPost === 'function') openPost();
+      // ?soup=id 自动选中作品（作品库「发帖分享」跳转）
+      var sid = q.get('soup');
+      if(sid && typeof pickSoup === 'function'){
+        setTimeout(function(){ try{ pickSoup(sid); }catch(e){} }, 200);
+      }
+    }, 300);
+  }
+})();
+</script>
+</body>
+</html>

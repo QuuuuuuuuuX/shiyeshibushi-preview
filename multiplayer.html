@@ -1,0 +1,2452 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<title>是也不是 · 多人对战</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#100e0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="是也不是">
+<script>
+window.addEventListener('load',function(){if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}});
+</script>
+<link rel="preconnect" href="https://fonts.loli.net">
+<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
+<link href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════════
+     Impeccable Design System — 多人对战页
+     ═══════════════════════════════════════════ */
+
+  /* ── Design Tokens (OKLCH) ── */
+  :root{
+    --hue: 75;
+    --gold: #d0901e;
+    --gold-light: #eabb79;
+    --gold-dim: #6f4e1a;
+    --ink: #e6dcd0;
+    --muted: #857867;
+    --muted-dim: #554b3e;
+    --bg-deep: #0f0801;
+    --card: #190f03;
+    --card-hover: #241807;
+    --line: rgba(113, 96, 74, 0.3);
+    --line-strong: rgba(116, 95, 67, 0.5);
+
+    /* 语义色 */
+    --green: #419547;
+    --red: #bd413f;
+    --amber: #ca8a10;
+    --blue: #3991b7;
+    --purple: #7a6cbc;
+    --teal: #008a75;
+    --teal-d: #007460;
+
+    /* 阴影系统 */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 8px 36px rgba(0, 0, 0, 0.45);
+    --shadow-glow: 0 0 20px rgba(208, 144, 30, 0.15);
+
+    /* 缓动曲线 */
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    --ease-out-quint: cubic-bezier(0.2, 1, 0.4, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+    /* 时序 */
+    --duration-instant: 100ms;
+    --duration-fast: 220ms;
+    --duration-normal: 350ms;
+    --duration-slow: 500ms;
+
+    /* 字体 */
+    --font-display: 'Noto Serif SC', 'LXGW WenKai', serif;
+    --font-body: 'LXGW WenKai', 'PingFang SC', sans-serif;
+
+    /* 圆角 */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-full: 999px;
+  }
+
+  /* ── 全局重置 ── */
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+  body{
+    background:
+      radial-gradient(ellipse at 30% 0%, rgba(101, 131, 163, 0.08) 0%, transparent 50%),
+      linear-gradient(180deg, #070200 0%, #100700 40%, #130c03 100%);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height:1.6;
+    min-height:100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  a{ color:var(--gold); text-decoration:none; transition: opacity var(--duration-instant) var(--ease-out-quart); }
+  a:hover{ opacity:0.85; }
+
+  /* ═══════════════════════════════════
+     Landing 页面
+     ═══════════════════════════════════ */
+  .landing{
+    max-width:480px;
+    margin:0 auto;
+    padding:60px 24px;
+    text-align:center;
+  }
+  .landing h1{
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3vw, 28px);
+    color: var(--gold-light);
+    margin-bottom:8px;
+    font-weight:700;
+    letter-spacing:0.5px;
+  }
+  .landing .sub{
+    color: var(--muted);
+    font-size: clamp(13px, 1.6vw, 14px);
+    margin-bottom:40px;
+  }
+
+  /* ── 卡片系统 ── */
+  .card{
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    padding:28px;
+    margin-bottom:16px;
+    border:1px solid var(--line);
+    box-shadow: var(--shadow-sm);
+    transition:
+      transform var(--duration-fast) var(--ease-out-quart),
+      box-shadow var(--duration-fast) var(--ease-out-quart),
+      border-color var(--duration-fast) var(--ease-out-quart);
+  }
+  .card:hover{
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--line-strong);
+  }
+  .card h2{
+    font-family: var(--font-display);
+    font-size: clamp(15px, 1.8vw, 16px);
+    color: var(--gold);
+    margin-bottom:16px;
+    font-weight:600;
+  }
+
+  .card input{
+    width:100%;
+    background: var(--bg-deep);
+    border:1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding:13px 16px;
+    color: var(--ink);
+    font-size: clamp(14px, 1.6vw, 15px);
+    margin-bottom:12px;
+    outline:none;
+    font-family: inherit;
+    transition: all var(--duration-fast) var(--ease-out-quart);
+  }
+  .card input:focus{
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
+  }
+  .card input::placeholder{ color: var(--muted-dim); }
+
+  /* ── 按钮系统 ── */
+  .btn{
+    display:inline-block;
+    padding:13px 32px;
+    border:none;
+    border-radius: var(--radius-md);
+    font-size: clamp(14px, 1.6vw, 15px);
+    cursor:pointer;
+    font-weight:600;
+    font-family: inherit;
+    letter-spacing:0.3px;
+    transition: all var(--duration-instant) var(--ease-out-quart);
+    position:relative;
+    overflow:hidden;
+  }
+  .btn::after{
+    content:'';
+    position:absolute;
+    inset:0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent);
+    opacity:0;
+    transition: opacity var(--duration-fast) var(--ease-out-quart);
+  }
+  .btn:hover::after{ opacity:1; }
+  .btn:active{ transform: scale(0.98); }
+
+  .btn-gold{
+    background: var(--gold);
+    color: var(--bg-deep);
+    box-shadow: 0 2px 12px rgba(208, 144, 30, 0.2);
+  }
+  .btn-gold:hover{
+    background: var(--gold-light);
+    box-shadow: 0 4px 20px rgba(208, 144, 30, 0.3);
+    transform: translateY(-1px);
+  }
+
+  .btn-blue{
+    background: var(--blue);
+    color: var(--bg-deep);
+    box-shadow: 0 2px 12px rgba(57, 145, 183, 0.2);
+  }
+  .btn-blue:hover{
+    opacity:0.92;
+    transform: translateY(-1px);
+  }
+
+  .btn-outline{
+    background: transparent;
+    border:1.5px solid var(--line);
+    color: var(--ink);
+  }
+  .btn-outline:hover{
+    border-color: var(--gold);
+    color: var(--gold-light);
+    background: rgba(181, 154, 117, 0.06);
+  }
+
+  .btn:disabled{ opacity:.35; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+  .btn-sm{ padding:7px 16px; font-size: clamp(12px, 1.4vw, 13px); border-radius: var(--radius-sm); }
+
+  /* ═══════════════════════════════════
+     Game 布局
+     ═══════════════════════════════════ */
+  .game-wrap{ display:flex; min-height:100vh; position:relative; }
+
+  .sidebar{
+    width:240px;
+    background: var(--card);
+    border-right:1px solid var(--line);
+    padding:16px;
+    flex-shrink:0;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    z-index:50;
+    transition: transform var(--duration-slow) var(--ease-out-expo);
+  }
+  .sidebar-toggle{
+    display:none;
+    position:fixed;
+    top:12px;
+    right:12px;
+    z-index:60;
+    width:38px;
+    height:38px;
+    border:1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    color: var(--ink);
+    font-size:18px;
+    cursor:pointer;
+    align-items:center;
+    justify-content:center;
+    transition: all var(--duration-instant) var(--ease-out-quart);
+  }
+  .sidebar-toggle:hover{
+    border-color: var(--gold);
+    color: var(--gold-light);
+  }
+  .sidebar-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index:40;
+  }
+  .main-area{ flex:1; display:flex; flex-direction:column; min-width:0; }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:11px 16px;
+    border-bottom:1px solid var(--line);
+    background: rgba(25, 15, 3, 0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    min-height:46px;
+  }
+  .topbar .room-code{
+    font-family: var(--font-display);
+    font-size: clamp(15px, 1.8vw, 16px);
+    font-weight:700;
+    color: var(--gold);
+    letter-spacing:2px;
+  }
+  .topbar .badge{
+    font-size: clamp(10px, 1.2vw, 11px);
+    color: var(--muted);
+    padding:4px 10px;
+    border:1.5px solid var(--line);
+    border-radius: var(--radius-full);
+    background: transparent;
+  }
+  .topbar .spacer{ flex:1; }
+
+  /* ── 聊天区域 ── */
+  .chat-area{
+    flex:1;
+    overflow-y:auto;
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin:10px 12px;
+    background: rgba(170, 156, 138, 0.04);
+    border:1px solid var(--line);
+    border-radius: var(--radius-lg);
+    min-height:200px;
+    scroll-behavior: smooth;
+  }
+
+  .input-bar{
+    padding:14px 24px;
+    border-top:1px solid var(--line);
+    background: rgba(25, 15, 3, 0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .input-bar .turn-info{
+    font-size: clamp(12px, 1.5vw, 13px);
+    color: var(--muted);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .input-row{ display:flex; gap:10px; align-items:center; }
+  .input-row input{
+    flex:1;
+    background: var(--bg-deep);
+    border:1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding:11px 14px;
+    color: var(--ink);
+    font-size: clamp(14px, 1.6vw, 15px);
+    outline:none;
+    min-width:0;
+    font-family:inherit;
+    transition: all var(--duration-fast) var(--ease-out-quart);
+  }
+  .input-row input:focus{
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
+  }
+  .input-row input:disabled{ opacity:.35; }
+  .input-row input::placeholder{ color: var(--muted-dim); }
+
+  .action-row{ display:flex; gap:8px; }
+  .action-row .btn{ flex:1; }
+  .action-row .danger{
+    border-color: rgba(173, 82, 77, 0.3) !important;
+    color: var(--red) !important;
+  }
+  .action-row .danger:hover{
+    background: rgba(155, 95, 90, 0.1) !important;
+  }
+
+  /* ── 玩家列表 ── */
+  .player-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 12px;
+    border-radius: var(--radius-sm);
+    font-size: clamp(13px, 1.6vw, 14px);
+    transition: all var(--duration-instant) var(--ease-out-quart);
+  }
+  .player-item.active{
+    background: rgba(188, 152, 101, 0.1);
+    border:1.5px solid rgba(195, 149, 83, 0.3);
+    animation: playerPulse 2s ease-in-out infinite;
+  }
+  @keyframes playerPulse{
+    0%,100%{ box-shadow: 0 0 0 0 rgba(208, 144, 30, 0.0); }
+    50%{ box-shadow: 0 0 0 4px rgba(208, 144, 30, 0.0); }
+  }
+  .player-item .dot{
+    width:9px;
+    height:9px;
+    border-radius:50%;
+    background: var(--green);
+    box-shadow: 0 0 6px rgba(65, 149, 71, 0.4);
+    flex-shrink:0;
+  }
+  .player-item .turn-tag{
+    margin-left:auto;
+    font-size: clamp(10px, 1.2vw, 11px);
+    color: var(--gold);
+    font-weight:600;
+  }
+  .player-item .host-tag{
+    font-size: clamp(10px, 1.2vw, 11px);
+    color: var(--blue);
+    font-weight:500;
+  }
+  .player-item.left{ opacity:0.42; }
+  .sidebar h3{
+    font-size: clamp(11px, 1.3vw, 12px);
+    color: var(--muted);
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    margin-bottom:10px;
+    font-weight:600;
+  }
+
+  /* ── 聊天气泡 ── */
+  .msg{
+    max-width:80%;
+    padding:12px 16px;
+    border-radius: var(--radius-md);
+    font-size: clamp(13px, 1.6vw, 14px);
+    line-height:1.55;
+    animation: msgIn var(--duration-normal) var(--ease-out-quint) both;
+  }
+  .msg:nth-child(even){ animation-delay: 40ms; }
+
+  .msg-q{
+    align-self:flex-end;
+    background: var(--teal-d);
+    color:#fff;
+    border-bottom-right-radius:4px;
+    font-weight:500;
+  }
+  .msg-a{
+    align-self:flex-start;
+    background: var(--card-hover);
+    color: var(--ink);
+    border:1px solid var(--line);
+    border-bottom-left-radius:4px;
+  }
+  .msg-sys{
+    align-self:center;
+    background: transparent;
+    color: var(--muted);
+    font-size: clamp(11px, 1.4vw, 12px);
+    text-align:center;
+    padding:6px 20px;
+  }
+  .msg-guess{
+    align-self:center;
+    background: rgba(164, 89, 83, 0.12);
+    border:1.5px solid rgba(173, 82, 77, 0.25);
+    border-radius: var(--radius-md);
+    padding:10px 18px;
+    font-size: clamp(12px, 1.5vw, 13px);
+    animation: guessPop var(--duration-normal) var(--ease-out-quart);
+  }
+  @keyframes guessPop{
+    0%{ opacity:0; transform: scale(0.9); }
+    60%{ transform: scale(1.03); }
+    100%{ opacity:1; transform: scale(1); }
+  }
+
+  .msg .who{
+    font-size: clamp(10px, 1.2vw, 11px);
+    opacity:0.65;
+    margin-bottom:3px;
+  }
+  .msg .ans-tag{
+    display:inline-block;
+    padding:2px 8px;
+    border-radius:5px;
+    font-size: clamp(10px, 1.2vw, 11px);
+    font-weight:700;
+    margin-left:8px;
+  }
+  .ans-yes{ background: rgba(88, 144, 90, 0.2); color: var(--green); }
+  .ans-no{ background: rgba(173, 82, 77, 0.2); color: var(--red); }
+  .ans-irr{ background: rgba(102, 81, 53, 0.2); color: var(--muted); }
+  .ans-part{ background: rgba(188, 143, 77, 0.2); color: var(--amber); }
+  .ans-hint{ background: rgba(195, 149, 83, 0.2); color: var(--gold); }
+
+  @keyframes msgIn{
+    0%{ opacity:0; transform: translateY(10px) scale(0.97); }
+    100%{ opacity:1; transform: translateY(0) scale(1); }
+  }
+
+  /* ═══════════════════════════════════
+     Lobby 大厅
+     ═══════════════════════════════════ */
+  .lobby{
+    max-width:560px;
+    margin:0 auto;
+    padding:40px 24px;
+  }
+  /* ── 公开/私密创建选项 ── */
+  .create-options{ margin:10px 0 6px; display:flex; flex-direction:column; gap:8px; }
+  .opt{
+    display:flex; align-items:center; gap:8px;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    cursor:pointer;
+    font-size:13px; color:var(--ink);
+    transition: border-color var(--duration-instant) ease;
+  }
+  .opt:hover{ border-color:var(--gold); }
+  .opt input{ accent-color:var(--gold); }
+  .opt-desc{ font-size:11px; color:var(--muted); margin-left:auto; }
+  #roomPwdRow input, #joinPwdRow input{
+    width:100%; margin:8px 0 4px;
+  }
+  /* ── 公开房间列表 ── */
+  .lobby-room{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:12px;
+    background:rgba(255,255,255,0.03);
+  }
+  .lr-info{ min-width:0; }
+  .lr-title{ font-size:13px; font-weight:600; color:var(--ink); }
+  .lr-meta{ font-size:11px; color:var(--muted); margin-top:2px; }
+  .lr-meta .waiting{ color:var(--green, #6bae6b); }
+  .lr-meta .playing{ color:var(--gold-light); }
+  .btn-gold.btn-sm{ padding:6px 14px; font-size:12px; }
+  .lobby h1{
+    text-align:center;
+    color: var(--gold);
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.5vw, 22px);
+    margin-bottom:8px;
+    font-weight:700;
+  }
+
+  .lobby .room-display{
+    text-align:center;
+    margin:20px 0;
+    background: var(--card);
+    border:2px solid var(--gold);
+    border-radius: var(--radius-xl);
+    padding:28px 20px;
+    box-shadow: var(--shadow-glow);
+    position:relative;
+    overflow:hidden;
+  }
+  .lobby .room-display::before{
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:2px;
+    background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+  }
+  .lobby .room-display .room-label{
+    font-size: clamp(12px, 1.4vw, 13px);
+    color: var(--muted);
+    letter-spacing:2.5px;
+    margin-bottom:4px;
+    text-transform:uppercase;
+    font-weight:500;
+  }
+  .lobby .room-display .code{
+    font-family: var(--font-display);
+    font-size: clamp(40px, 6vw, 56px);
+    font-weight:700;
+    color: var(--gold-light);
+    letter-spacing:10px;
+    text-shadow: 0 4px 20px rgba(208, 144, 30, 0.3);
+  }
+  .lobby .room-display .hint{
+    color: var(--muted);
+    font-size: clamp(12px, 1.5vw, 13px);
+    margin-top:12px;
+  }
+
+  .lobby .players-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+    gap:12px;
+    margin:24px 0;
+  }
+  .lobby .p-card{
+    background: var(--card);
+    border:1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding:16px;
+    text-align:center;
+    transition: all var(--duration-fast) var(--ease-out-quart);
+  }
+  .lobby .p-card:hover{
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-md);
+    border-color: var(--line-strong);
+  }
+  .lobby .p-card .avatar{ font-size:32px; margin-bottom:4px; }
+  .lobby .p-card .name{ font-size: clamp(13px, 1.6vw, 14px); color: var(--ink); font-weight:500; }
+  .lobby .p-card .role{ font-size: clamp(10px, 1.2vw, 11px); color: var(--muted); }
+
+  /* ── 筛选行 ── */
+  .filter-row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:16px 0;
+  }
+  .filter-row button{
+    padding:7px 16px;
+    border:1.5px solid var(--line);
+    border-radius: var(--radius-full);
+    background:transparent;
+    color: var(--muted);
+    font-size: clamp(12px, 1.5vw, 13px);
+    cursor:pointer;
+    font-family: inherit;
+    font-weight:500;
+    transition: all var(--duration-instant) var(--ease-out-quart);
+  }
+  .filter-row button.active{
+    border-color: var(--gold);
+    color: var(--gold);
+    background: rgba(188, 152, 101, 0.1);
+    font-weight:700;
+    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.06);
+  }
+  .filter-row button:hover{ border-color: rgba(188, 152, 101, 0.35); }
+
+  /* ── 题目选择芯片 ── */
+  .soup-chip{
+    flex:0 0 auto;
+    min-width:120px;
+    max-width:180px;
+    padding:9px 12px;
+    border:1.5px solid var(--line);
+    border-radius: var(--radius-md);
+    cursor:pointer;
+    transition: all var(--duration-fast) var(--ease-out-quart);
+    background: var(--card);
+  }
+  .soup-chip:hover{
+    border-color: var(--gold);
+    background: rgba(181, 154, 117, 0.08);
+    transform: translateY(-2px);
+  }
+  .soup-chip.selected{
+    border-color: var(--gold);
+    background: rgba(195, 149, 83, 0.12);
+    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
+  }
+  .chip-title{
+    font-size: clamp(12px, 1.5vw, 13px);
+    color: var(--ink);
+    font-weight:600;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  /* ── 汤面卡片 ── */
+  .surface-card{
+    background: var(--card);
+    border:1.5px solid var(--gold);
+    border-radius: var(--radius-md);
+    padding:20px;
+    margin:16px 0;
+    transition: padding var(--duration-fast) var(--ease-out-quart);
+  }
+  .surface-card .label{
+    font-size: clamp(12px, 1.4vw, 13px);
+    color: var(--gold);
+    font-weight:600;
+    margin-bottom:8px;
+  }
+  .surface-card .text{
+    font-size: clamp(14px, 1.7vw, 15px);
+    line-height:1.85;
+  }
+  .surface-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+    user-select:none;
+    -webkit-user-select:none;
+  }
+  .surface-head .label{ margin-bottom:0; }
+  .surface-toggle{
+    font-size:11px;
+    color: var(--muted);
+    transition: transform var(--duration-fast) var(--ease-out-quart);
+  }
+  .surface-card.collapsed .text{ display:none; }
+  .surface-card.collapsed .surface-toggle{ transform: rotate(-90deg); }
+  .surface-card.collapsed{ padding:14px 16px; }
+
+  /* ── 空状态 ── */
+  .chat-empty{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    color: var(--muted);
+    font-size: clamp(13px, 1.6vw, 14px);
+    padding:60px 20px;
+    text-align:center;
+  }
+  .chat-empty-sub{ font-size: clamp(11px, 1.3vw, 12px); margin-top:6px; opacity:0.6; }
+
+  /* ═══════════════════════════════════
+     Results 结果页
+     ═══════════════════════════════════ */
+  .results{
+    max-width:480px;
+    margin:0 auto;
+    padding:60px 24px;
+    text-align:center;
+  }
+  .results .trophy{
+    font-size: clamp(48px, 7vw, 64px);
+    margin-bottom:16px;
+    animation: trophyBounce var(--duration-slow) var(--ease-out-quart);
+  }
+  @keyframes trophyBounce{
+    0%{ opacity:0; transform: scale(0.5) translateY(-20px); }
+    60%{ transform: scale(1.1) translateY(5px); }
+    100%{ opacity:1; transform: scale(1) translateY(0); }
+  }
+  .results h1{
+    font-family: var(--font-display);
+    font-size: clamp(20px, 2.5vw, 24px);
+    color: var(--gold);
+    margin-bottom:8px;
+    font-weight:700;
+  }
+  .results .winner{
+    font-size: clamp(16px, 2vw, 18px);
+    color: var(--ink);
+    margin-bottom:24px;
+  }
+  .results .truth-card{
+    background: var(--card);
+    border:1.5px solid var(--gold);
+    border-radius: var(--radius-lg);
+    padding:24px;
+    margin:24px 0;
+    text-align:left;
+    box-shadow: var(--shadow-glow);
+  }
+  .results .truth-card .label{
+    font-size: clamp(12px, 1.4vw, 13px);
+    color: var(--gold);
+    margin-bottom:10px;
+    font-weight:600;
+  }
+  .results .truth-card .text{
+    font-size: clamp(14px, 1.7vw, 15px);
+    line-height:1.85;
+  }
+
+  /* ── 返回链接（统一导航） ── */
+  .back-link{
+    font-size: clamp(12px, 1.5vw, 13px);
+    color: var(--muted);
+    text-decoration:none;
+    white-space:nowrap;
+    padding:6px 14px;
+    border:1px solid var(--line);
+    border-radius: var(--radius-full);
+    transition: all var(--duration-instant) var(--ease-out-quart);
+    font-weight:500;
+    display:inline-block;
+  }
+  .back-link:hover{
+    color: var(--gold-light);
+    border-color: var(--gold);
+    background: rgba(208,144,30,.06);
+  }
+  .hidden{ display:none!important; }
+
+  /* ── 回合横幅 ── */
+  .turn-banner{
+    padding:10px 18px;
+    background: rgba(188, 152, 101, 0.08);
+    border:1.5px solid rgba(195, 149, 83, 0.25);
+    border-radius: var(--radius-md);
+    font-size: clamp(12px, 1.5vw, 13px);
+    color: var(--gold);
+    text-align:center;
+    margin-bottom:12px;
+  }
+
+  /* ── Guess Modal ── */
+  .guess-modal{
+    position:fixed;
+    inset:0;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:200;
+    animation: modalFadeIn var(--duration-fast) var(--ease-out-quart);
+  }
+  @keyframes modalFadeIn{
+    0%{ opacity:0; }
+    100%{ opacity:1; }
+  }
+  .guess-modal .box{
+    background: var(--card);
+    border-radius: var(--radius-xl);
+    padding:28px;
+    max-width:440px;
+    width:90%;
+    box-shadow: var(--shadow-lg);
+    animation: modalSlideUp var(--duration-normal) var(--ease-out-expo);
+  }
+  @keyframes modalSlideUp{
+    0%{ opacity:0; transform: translateY(30px) scale(0.96); }
+    100%{ opacity:1; transform: translateY(0) scale(1); }
+  }
+  .guess-modal textarea{
+    width:100%;
+    background: var(--bg-deep);
+    border:1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding:13px;
+    color: var(--ink);
+    font-size: clamp(13px, 1.6vw, 14px);
+    resize:vertical;
+    min-height:80px;
+    outline:none;
+    font-family: inherit;
+    transition: all var(--duration-fast) var(--ease-out-quart);
+    margin-bottom:14px;
+  }
+  .guess-modal textarea:focus{
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
+  }
+  .guess-modal textarea::placeholder{ color: var(--muted-dim); }
+  .guess-modal .actions{ display:flex; gap:14px; justify-content:flex-end; }
+
+  /* ── 反应按钮 ── */
+  .react-btn{
+    font-size:16px;
+    padding:3px 7px;
+    border:none;
+    border-radius:7px;
+    background: var(--bg-deep);
+    cursor:pointer;
+    opacity:0.45;
+    transition: all var(--duration-instant) var(--ease-out-quart);
+  }
+  .react-btn:hover{
+    opacity:1;
+    background: rgba(188, 152, 101, 0.12);
+    transform: scale(1.15);
+  }
+  .react-count{
+    display:inline-block;
+    margin-right:6px;
+    font-size: clamp(12px, 1.5vw, 14px);
+    opacity:0.65;
+  }
+
+  /* ── 计时器 ── */
+  .timer-wrap{
+    display:flex;
+    align-items:center;
+    gap:5px;
+    font-size: clamp(17px, 2vw, 18px);
+    font-weight:700;
+    color: var(--gold-light);
+    font-variant-numeric: tabular-nums;
+    min-width:52px;
+    justify-content:center;
+  }
+  .timer-icon{ font-size:14px; opacity:0.7; }
+  #timerDisplay{ transition: color var(--duration-normal) var(--ease-out-quart); font-variant-numeric: tabular-nums; }
+
+  .game-topbar{ display:none; }
+
+  /* ═══════════════════════════════════
+     移动端适配
+     ═══════════════════════════════════ */
+  @media(max-width:720px){
+    .landing{ padding:36px 16px; }
+    .landing h1{ font-size:22px; }
+    .card{ padding:20px 16px; }
+    .card input{ padding:14px 12px; font-size:16px; } /* 防 iOS 缩放 */
+    .btn{ padding:14px 24px; font-size:16px; }
+
+    .lobby{ padding:24px 16px; }
+    .lobby .room-display .code{ font-size: clamp(28px, 8vw, 36px); letter-spacing:4px; }
+    .lobby .players-grid{ grid-template-columns:repeat(auto-fill,minmax(80px,1fr)); gap:10px; }
+    .lobby .p-card{ padding:12px 8px; }
+    .lobby .p-card .avatar{ font-size:24px; }
+
+    .filter-row button{ padding:9px 14px; font-size:14px; }
+
+    /* 折叠侧边栏 */
+    .game-wrap{ flex-direction:column; }
+    .sidebar{
+      position:fixed;
+      top:0; left:0; bottom:0;
+      width:260px;
+      z-index:50;
+      transform:translateX(-100%);
+      box-shadow: var(--shadow-lg);
+    }
+    .sidebar.open{ transform:translateX(0); }
+    .sidebar-toggle{ display:flex; }
+    .sidebar-overlay{ display:block; }
+    .sidebar-overlay.hidden{ display:none; }
+    .sidebar h3{ font-size:14px; }
+    .sidebar .btn-sm{ padding:9px 14px; font-size:14px; }
+
+    .main-area{ margin-top:46px; }
+    .topbar{ padding:9px 12px; gap:7px; min-height:44px; }
+    .topbar .room-code{ font-size:15px; }
+
+    .surface-card{ margin:0; padding:14px 18px; border-radius:0; border-left:0; border-right:0; }
+    .surface-card .text{ font-size:14px; line-height:1.75; }
+    .surface-card.collapsed{ padding:10px 16px; border-radius:0; }
+
+    .chat-area{ padding:12px; gap:9px; flex:1; margin:8px; border-radius: var(--radius-md); background: rgba(170, 156, 138, 0.03); min-height:160px; }
+    .msg{ padding:10px 13px; font-size:13px; max-width:90%; }
+    .msg .who{ font-size:10px; }
+    .msg .ans-tag{ font-size:10px; }
+
+    .input-bar{ padding:11px 12px; gap:7px; position:sticky; bottom:0; }
+    .input-bar input{ padding:12px 10px; font-size:16px; } /* 防 iOS 缩放 */
+    .input-bar .btn{ padding:11px 13px; font-size:13px; white-space:nowrap; }
+    .turn-banner{ font-size:12px; }
+
+    .guess-modal .box{ padding:20px 16px; }
+    .guess-modal textarea{ font-size:16px; min-height:60px; }
+
+    .results{ padding:36px 16px; }
+    .results .trophy{ font-size:48px; }
+    .results h1{ font-size:20px; }
+  }
+
+  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  /* ═══════════════════════════════════
+     闲聊浮窗（微信风格）
+     ═══════════════════════════════════ */
+  .chat-fab{
+    position:fixed;
+    right:16px;
+    bottom:100px;
+    z-index:300;
+    width:54px;
+    height:54px;
+    border-radius:50%;
+    background: linear-gradient(135deg, var(--gold), #845a0f);
+    color: var(--bg-deep);
+    border:none;
+    font-size:24px;
+    cursor:grab;
+    box-shadow: var(--shadow-md), 0 0 20px rgba(195, 149, 83, 0.2);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition: transform var(--duration-fast) var(--ease-out-quart);
+    touch-action:none;
+  }
+  .chat-fab:active{ cursor:grabbing; }
+  .chat-fab:hover{
+    transform: scale(1.1);
+    box-shadow: var(--shadow-lg), 0 0 28px rgba(202, 147, 62, 0.25);
+  }
+  .chat-fab .unread{
+    position:absolute;
+    top:-3px;
+    right:-3px;
+    background: var(--red);
+    color:#fff;
+    font-size:10px;
+    min-width:19px;
+    height:19px;
+    border-radius:10px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0 5px;
+    font-weight:700;
+  }
+
+  .chat-float{
+    position:fixed;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    z-index:300;
+    width:min(360px,92vw);
+    height:480px;
+    max-height:70vh;
+    background: var(--card);
+    border:1.5px solid var(--gold);
+    border-radius: var(--radius-xl);
+    display:flex;
+    flex-direction:column;
+    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.6);
+    overflow:hidden;
+    animation: floatIn var(--duration-normal) var(--ease-out-expo);
+  }
+  @keyframes floatIn{
+    0%{ opacity:0; transform: translate(-50%,-45%) scale(0.95); }
+    100%{ opacity:1; transform: translate(-50%,-50%) scale(1); }
+  }
+  .chat-float.hidden{ display:none; }
+
+  .chat-float-head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:13px 17px;
+    background: rgba(188, 152, 101, 0.1);
+    border-bottom:1px solid var(--line);
+  }
+  .chat-float-head .title{
+    font-size:15px;
+    font-weight:600;
+    color: var(--gold-light);
+  }
+  .chat-float-head .close{
+    background:none;
+    border:none;
+    color: var(--muted);
+    font-size:20px;
+    cursor:pointer;
+    padding:0 5px;
+    transition: color var(--duration-instant) var(--ease-out-quart);
+  }
+  .chat-float-head .close:hover{ color: var(--red); }
+
+  .chat-float-msgs{
+    flex:1;
+    overflow-y:auto;
+    padding:13px;
+    display:flex;
+    flex-direction:column;
+    gap:9px;
+  }
+  .fmsg{
+    max-width:78%;
+    padding:9px 13px;
+    border-radius: var(--radius-md);
+    font-size:13px;
+    line-height:1.5;
+    word-break:break-word;
+    animation: fmsgIn var(--duration-fast) var(--ease-out-quint);
+  }
+  @keyframes fmsgIn{
+    0%{ opacity:0; transform: translateY(6px); }
+    100%{ opacity:1; transform: translateY(0); }
+  }
+  .fmsg .fwho{ font-size:10px; opacity:0.58; margin-bottom:2px; }
+  .fmsg.mine{
+    align-self:flex-end;
+    background: var(--teal-d);
+    color:#fff;
+    border-bottom-right-radius:3px;
+  }
+  .fmsg.other{
+    align-self:flex-start;
+    background: var(--card-hover);
+    color: var(--ink);
+    border:1px solid var(--line);
+    border-bottom-left-radius:3px;
+  }
+  .fmsg.emoji-only{
+    font-size:26px;
+    background:transparent;
+    border:none;
+    padding:3px 5px;
+  }
+
+  .chat-float-emojis{
+    display:flex;
+    gap:5px;
+    padding:9px 13px;
+    border-top:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+  .chat-float-emojis button{
+    background:none;
+    border:none;
+    font-size:20px;
+    cursor:pointer;
+    padding:5px;
+    border-radius:9px;
+    transition: all var(--duration-instant) var(--ease-out-quart);
+  }
+  .chat-float-emojis button:hover{ background: rgba(195, 149, 83, 0.15); transform: scale(1.15); }
+
+  .chat-float-input{
+    display:flex;
+    gap:9px;
+    padding:10px 13px;
+    border-top:1px solid var(--line);
+    align-items:center;
+  }
+  .chat-float-input input{
+    flex:1;
+    background: var(--bg-deep);
+    border:1.5px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding:9px 13px;
+    color: var(--ink);
+    font-size:13px;
+    outline:none;
+    font-family:inherit;
+    transition: all var(--duration-fast) var(--ease-out-quart);
+  }
+  .chat-float-input input:focus{
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
+  }
+  .chat-float-input .send{
+    background: var(--gold);
+    color: var(--bg-deep);
+    border:none;
+    border-radius: var(--radius-sm);
+    padding:9px 15px;
+    font-size:13px;
+    cursor:pointer;
+    font-weight:700;
+    transition: all var(--duration-instant) var(--ease-out-quart);
+  }
+  .chat-float-input .send:hover{
+    background: var(--gold-light);
+    transform: translateY(-1px);
+  }
+
+  /* ═══════════════════════════════════
+     无障碍：减少动画
+     ═══════════════════════════════════ */
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    html{ scroll-behavior:auto; }
+  }
+
+  /* ── Focus 可见性（键盘导航）── */
+  :focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:2px;
+  }
+  :focus:not(:focus-visible){ outline:none; }
+</style>
+
+<meta name="description" content="和朋友一起玩海龟汤：创建房间、轮流提问、比拼谁能先猜中汤底。支持实时对战。">
+<meta name="keywords" content="海龟汤,多人游戏,好友对战,推理游戏,联机游戏">
+<meta property="og:title" content="是也不是 · 多人对战">
+<meta property="og:description" content="和朋友一起玩海龟汤：创建房间、轮流提问、比拼谁能先猜中汤底。支持实时对战。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aihgt.site/multiplayer.html">
+<meta property="og:image" content="https://aihgt.site/icon-512.png">
+<link rel="stylesheet" href="tabbar.css">
+<script src="wx_share.js"></script>
+<script src="common.js"></script>
+</head>
+<body class="has-tabbar">
+<a class="back-link" href="index.html" id="backLinkMain"><img src="icons/arrow-back.svg" class="ico"> 返回首页</a>
+
+<!-- Phase 1: Landing -->
+<div id="landing" class="landing">
+  <h1>是也不是 · 多人对战</h1>
+  <p class="sub">和朋友一起猜汤底，先猜中者获胜！</p>
+
+  <div class="card">
+    <h2><img src="icons/plus.svg" class="ico"> 创建房间</h2>
+    <input id="hostName" placeholder="你的昵称" maxlength="20">
+    <div class="create-options">
+      <label class="opt"><input type="radio" name="roomType" value="public" checked> 公开房间 <span class="opt-desc">所有人可见可加入</span></label>
+      <label class="opt"><input type="radio" name="roomType" value="private"> 私人房间 <span class="opt-desc">密码加入，大厅不可见</span></label>
+    </div>
+    <div id="roomPwdRow" style="display:none">
+      <input id="roomPwd" placeholder="设置房间密码（4-8位）" maxlength="8" type="password">
+    </div>
+    <button class="btn btn-gold" id="createBtn" style="width:100%">创建房间</button>
+  </div>
+
+  <div class="card">
+    <h2><img src="icons/tab-room.svg" class="ico"> 加入房间</h2>
+    <input id="joinName" placeholder="你的昵称" maxlength="20">
+    <input id="joinCode" placeholder="6位房间码" maxlength="6" style="text-transform:uppercase;letter-spacing:4px;text-align:center;font-size:20px">
+    <div id="joinPwdRow" style="display:none">
+      <input id="joinPwd" placeholder="房间密码（私人房间必填）" maxlength="8" type="password">
+    </div>
+    <button class="btn btn-blue" id="joinBtn" style="width:100%">加入房间</button>
+  </div>
+
+  <div class="card" id="lobbyCard" style="display:none">
+    <h2><img src="icons/play.svg" class="ico"> 公开房间 <span id="lobbyCount" style="font-size:12px;color:var(--muted)"></span></h2>
+    <div id="lobbyList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+
+  <div id="rejoinCard" class="card" style="display:none;border:1.5px solid var(--gold)">
+    <h2><img src="icons/link.svg" class="ico"> 重新加入</h2>
+    <p style="color:var(--muted);font-size:12px;margin:0 0 8px">你有一个未完成的房间，点击下方直接返回</p>
+    <div style="font-size:11px;color:var(--gold);margin-bottom:8px">
+      房间码：<b id="rejoinRoomCode">----</b>
+    </div>
+    <button class="btn btn-gold" id="rejoinLandingBtn" style="width:100%"><img src="icons/link.svg" class="ico"> 重新加入</button>
+    <button class="btn btn-sm btn-outline" id="rejoinClearBtn" style="margin-top:4px;width:100%;font-size:12px"><img src="icons/close.svg" class="ico-sm"> 放弃并清除</button>
+  </div>
+</div>
+
+<!-- Phase 2: Lobby -->
+<div id="lobby" class="lobby hidden">
+  <h1 style="text-align:center;color:var(--gold);font-size:22px;margin-bottom:8px">等待玩家加入</h1>
+  <div class="room-display">
+    <div class="room-label">房间码</div>
+    <div class="code" id="lobbyCode">----</div>
+    <button class="btn btn-gold" id="copyCodeBtn" style="margin-top:12px;width:auto;padding:10px 24px"><img src="icons/link.svg" class="ico"> 复制房间码</button>
+    <div class="hint">告诉朋友这个房间码，让他们在 <b style="color:var(--gold)">加入房间</b> 里输入即可</div>
+  </div>
+
+  <div class="players-grid" id="lobbyPlayers"></div>
+
+  <div id="hostControls">
+    <h3 style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px;margin:20px 0 8px">游戏模式</h3>
+    <div class="filter-row" id="modeFilters">
+      <button data-m="casual" class="active"><img src="icons/coffee.svg" class="ico"> 休闲模式</button>
+      <button data-m="challenge"><img src="icons/bolt.svg" class="ico"> 挑战模式</button>
+    </div>
+    <div style="font-size:11px;color:var(--muted);margin-top:-8px;margin-bottom:12px" id="modeHint">不计时、不计分，轻松推理</div>
+    <h3 style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px">主持风格</h3>
+    <div class="filter-row" id="styleFilters">
+      <button data-s="冷静侦探" class="active"><img src="icons/style-detective.svg" class="ico-sm"> 冷静侦探</button>
+      <button data-s="热心引导"><img src="icons/style-guide.svg" class="ico-sm"> 热心引导</button>
+      <button data-s="恐怖悬疑"><img src="icons/style-horror.svg" class="ico-sm"> 恐怖悬疑</button>
+      <button data-s="毒舌吐槽"><img src="icons/style-roast.svg" class="ico-sm"> 毒舌吐槽</button>
+      <button data-s="戏精附体"><img src="icons/style-drama.svg" class="ico-sm"> 戏精附体</button>
+    </div>
+    <h3 style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px">选择难度</h3>
+    <div class="filter-row" id="diffFilters">
+      <button data-d="全部" class="active">全部</button>
+      <button data-d="入门">入门</button>
+      <button data-d="进阶">进阶</button>
+      <button data-d="烧脑">烧脑</button>
+    </div>
+    <h3 style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px">
+      指定题目 <span style="font-weight:400;opacity:0.6">（可选，不选则随机）</span>
+    </h3>
+    <div id="soupSelector" style="max-height:260px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:8px;
+      padding:4px 0;scrollbar-width:thin">
+      <div style="color:var(--muted);font-size:12px;padding:12px">加载题库中…</div>
+    </div>
+    <button class="btn btn-gold" id="startBtn" style="width:100%;margin-top:16px">开始游戏（至少2人）</button>
+  </div>
+
+  <button class="btn btn-outline" id="leaveLobbyBtn" style="width:100%;margin-top:12px">离开房间</button>
+</div>
+
+<!-- Phase 3: Game -->
+<div id="game" class="game-wrap hidden">
+  <div class="sidebar-overlay hidden" id="sidebarOverlay"></div>
+  <button class="sidebar-toggle" id="sidebarToggle"><img src="icons/menu-dots.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+  <div class="sidebar" id="sidebar">
+    <div>
+      <h3>房间</h3>
+      <div style="font-size:20px;font-weight:700;color:var(--gold);letter-spacing:2px" id="gameCode">----</div>
+    </div>
+    <div>
+      <h3>玩家</h3>
+      <div id="gamePlayers"></div>
+    </div>
+    <button class="btn btn-sm btn-outline" id="leaveGameBtn" style="margin-top:auto">离开房间</button>
+  </div>
+
+  <div class="main-area">
+    <div class="topbar">
+      <span class="badge" id="puzzleTitle">加载中...</span>
+      <span class="spacer"></span>
+      <span class="timer-wrap"><span class="timer-icon">⏱</span><span id="timerDisplay">30</span></span>
+      <span class="spacer"></span>
+      <span class="badge" id="statusBadge2">连接中…</span>
+    </div>
+
+    <div class="surface-card" id="surfaceCard" style="margin:0;border-radius:0;border-left:0;border-right:0">
+      <div class="surface-head" onclick="toggleSurface()">
+        <span class="label"><img src="icons/book.svg" class="ico"> 汤面</span>
+        <span class="surface-toggle" id="surfaceToggle">▼</span>
+      </div>
+      <div class="text" id="surfaceText">...</div>
+    </div>
+
+    <div class="chat-area" id="chatArea">
+      <div class="chat-empty" id="chatEmpty">
+        <img src="icons/chat-bubble.svg" style="width:36px;height:36px;margin-bottom:8px;opacity:.55">
+        <div>等待玩家提问...</div>
+        <div class="chat-empty-sub">用是非问句开始探索汤底</div>
+      </div>
+    </div>
+
+    <div class="input-bar">
+      <div id="turnInfo" class="turn-info"></div>
+      <div class="input-row">
+        <input id="qInput2" placeholder="输入你的问题..." disabled>
+        <button class="btn btn-sm btn-gold" id="sendBtn2" disabled>提问</button>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-sm btn-outline" id="guessBtn"><img src="icons/crystal-ball.svg" class="ico"> 猜汤底</button>
+        <button class="btn btn-sm btn-outline danger" id="revealBtn2">揭晓汤底</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Phase 4: Results -->
+<div id="results" class="results hidden">
+  <div class="trophy" id="trophy"><img src="icons/party.svg" class="ico-em"></div>
+  <h1 id="resultTitle">游戏结束！</h1>
+  <div class="winner" id="winnerName"></div>
+  <div class="truth-card">
+    <div class="label"><img src="icons/book.svg" class="ico"> 汤底（真相）</div>
+    <div class="text" id="truthText"></div>
+  </div>
+  <div id="restartPanel" style="display:none;margin-top:16px">
+    <h3 style="color:var(--gold);font-size:14px">选一道新题目，再来一局</h3>
+    <div class="filter-row" id="restartT1" style="margin:8px 0">
+      <button data-t1="全部" class="active">全部</button>
+    </div>
+    <div id="restartSoupSel" style="max-height:220px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:8px;padding:4px 0;margin-bottom:12px"></div>
+    <button class="btn btn-gold" id="restartBtn" style="width:100%"><img src="icons/restart.svg" class="ico"> 开始新一局</button>
+  </div>
+  <div id="restartWait" style="display:none;margin-top:16px;text-align:center">
+    <div style="font-size:40px;animation:pulse 1.5s infinite">⏳</div>
+    <p style="color:var(--gold-light);font-size:14px;margin:12px 0 8px">等待房主开始新一轮...</p>
+    <p style="color:var(--muted);font-size:12px">房主正在选择新题目，马上就好</p>
+  </div>
+  <button class="btn btn-outline" id="backHomeBtn" style="margin-top:8px">返回首页</button>
+</div>
+
+<!-- Guess Modal -->
+<div id="guessModal" class="guess-modal hidden">
+  <div class="box">
+    <h2 style="color:var(--gold);font-size:18px;margin-bottom:16px;font-weight:500"><img src="icons/crystal-ball.svg" class="ico"> 猜汤底</h2>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:12px">输入你认为的真相。猜对则获胜，猜错可以继续提问。</p>
+    <textarea id="guessInput" placeholder="我觉得真相是..." maxlength="500"></textarea>
+    <div class="actions">
+      <button class="btn btn-sm btn-outline" id="guessCancel">取消</button>
+      <button class="btn btn-sm btn-gold" id="guessSubmit">提交猜测</button>
+    </div>
+  </div>
+</div>
+
+<!-- 闲聊浮窗 -->
+<button class="chat-fab" id="chatFab" style="display:none"><img src="icons/chat-bubble.svg" style="width:22px;height:22px"><span class="unread" id="chatUnread" style="display:none">0</span></button>
+<div class="chat-float hidden" id="chatFloat">
+  <div class="chat-float-head">
+    <span class="title"><img src="icons/chat-bubble.svg" class="ico"> 闲聊</span>
+    <button class="close" onclick="toggleChatFloat()"><img src="icons/close.svg" class="ico-sm"></button>
+  </div>
+  <div class="chat-float-msgs" id="freeChatMsgs">
+    <div style="text-align:center;color:var(--muted);font-size:12px;padding:20px 0">随便聊聊～</div>
+  </div>
+  <div class="chat-float-emojis" id="emojiBar">
+    <button onclick="sendFreeMsg('😂', true)" title="大笑"><img src="icons/face-laugh.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+    <button onclick="sendFreeMsg('🤣', true)" title="爆笑"><img src="icons/face-rofl.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+    <button onclick="sendFreeMsg('😅', true)" title="尴尬"><img src="icons/face-sweat.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+    <button onclick="sendFreeMsg('😱', true)" title="震惊"><img src="icons/face-shock.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+    <button onclick="sendFreeMsg('🤔', true)" title="困惑"><img src="icons/face-think.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+    <button onclick="sendFreeMsg('💡', true)" title="聪明"><img src="icons/face-bulb.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+    <button onclick="sendFreeMsg('👏', true)" title="鼓掌"><img src="icons/face-clap.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+    <button onclick="sendFreeMsg('👍', true)" title="点赞"><img src="icons/face-thumbsup.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+    <button onclick="sendFreeMsg('🎉', true)" title="庆祝"><img src="icons/party.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+    <button onclick="sendFreeMsg('😭', true)" title="哭了"><img src="icons/face-cry.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+    <button onclick="sendFreeMsg('❤️', true)" title="喜欢"><img src="icons/face-heart.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+    <button onclick="sendFreeMsg('🔥', true)" title="燃了"><img src="icons/face-fire.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+  </div>
+  <div class="chat-float-input">
+    <input id="freeChatInput" placeholder="发消息..." maxlength="200">
+    <button class="send" id="freeChatSend">发送</button>
+  </div>
+</div>
+
+<script src="soups.js?v=1789983800"></script>
+<script>
+const $ = id => document.getElementById(id);
+let myPlayerId = null;
+let roomCode = null;
+let pollTimer = null;
+let myName = '';
+let selectedDiff = '全部';
+let selectedMode = 'casual'; // casual | challenge
+let selectedStyle = '冷静侦探'; // 主持风格
+let gameMode = 'casual'; // 当前游戏实际模式
+let aiOnline = false;
+
+// ── Landing ──
+// 公开/私密切换
+document.querySelectorAll('input[name="roomType"]').forEach(r => {
+  r.addEventListener('change', () => {
+    $('roomPwdRow').style.display = r.value === 'private' ? 'block' : 'none';
+  });
+});
+// 加入房间码输入时，显示密码框提示（仅当房间是私密的，由服务端 403 后提示）
+$('joinCode').addEventListener('input', () => { $('joinPwdRow').style.display = 'block'; });
+
+$('createBtn').onclick = async () => {
+  const name = $('hostName').value.trim();
+  if (!name) { $('hostName').focus(); return; }
+  myName = name;
+  const roomType = (document.querySelector('input[name="roomType"]:checked') || {}).value || 'public';
+  const password = roomType === 'private' ? $('roomPwd').value.trim() : '';
+  if (roomType === 'private' && (!password || password.length < 4)) {
+    alert('私人房间请设置 4-8 位密码'); $('roomPwd').focus(); return;
+  }
+  if ($('createBtn').disabled) return;
+  $('createBtn').disabled = true;
+  try {
+    const r = await fetch('/api/room/create', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({name, is_public: roomType === 'public', password, uid: (window.playerUid?playerUid():'')})
+    });
+    const j = await r.json();
+    if (j.code) {
+      myPlayerId = j.player_id;
+      roomCode = j.code;
+      saveRejoinStorage(j.code, j.player_id, name);
+      showLobby(j.room);
+    }
+  } catch(e) { alert('创建失败：' + e.message); } finally { $('createBtn').disabled = false; }
+};
+
+$('joinBtn').onclick = async () => {
+  const name = $('joinName').value.trim();
+  const code = $('joinCode').value.trim();
+  if (!name) { $('joinName').focus(); return; }
+  if (!code) { $('joinCode').focus(); return; }
+  myName = name;
+  const password = $('joinPwd').value.trim();
+  if ($('joinBtn').disabled) return;
+  $('joinBtn').disabled = true;
+  try {
+    const r = await fetch('/api/room/join', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({name, code, password, uid: (window.playerUid?playerUid():'')})
+    });
+    const j = await r.json();
+    if (j.error) { alert(j.error); return; }
+    myPlayerId = j.player_id;
+    roomCode = j.code;
+    saveProfileName(name);
+    saveRejoinStorage(j.code, j.player_id, name);
+    showLobby(j.room);
+  } catch(e) { alert('加入失败：' + e.message); } finally { $('joinBtn').disabled = false; }
+};
+
+// ── 公开房间大厅 ──
+async function loadLobby() {
+  try {
+    const r = await fetch('/api/rooms/lobby');
+    const list = await r.json();
+    if (!Array.isArray(list)) return;
+    const card = $('lobbyCard');
+    if (list.length === 0) { card.style.display = 'none'; return; }
+    card.style.display = 'block';
+    $('lobbyCount').textContent = '(' + list.length + ' 间)';
+    $('lobbyList').innerHTML = list.map(rm => {
+      const statusTxt = rm.status === 'waiting' ? '等待中' : '进行中';
+      const title = rm.puzzle_title || (rm.status === 'waiting' ? '待选汤' : '游戏中');
+      return `<div class="lobby-room">
+        <div class="lr-info">
+          <div class="lr-title">${esc(rm.host_name || '房主')} 的房间</div>
+          <div class="lr-meta">${esc(title)} · ${rm.players}/${rm.max_players} 人 · <span class="${rm.status}">${statusTxt}</span></div>
+        </div>
+        ${rm.status === 'waiting'
+          ? `<button class="btn btn-sm btn-gold" onclick="quickJoin('${rm.code}')">加入</button>`
+          : `<button class="btn btn-sm btn-outline" disabled>游戏中</button>`}
+      </div>`;
+    }).join('');
+  } catch(e) {}
+}
+function quickJoin(code) {
+  if (quickJoin._busy) return;
+  var pname = '';
+  try { pname = (JSON.parse(localStorage.getItem('turtle_profile') || '{}').name) || ''; } catch(e){}
+  const name = $('joinName').value.trim() || pname || myName || '路人';
+  myName = name;
+  quickJoin._busy = true;
+  fetch('/api/room/join', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({name, code, uid: (window.playerUid?playerUid():'')})
+  }).then(r => r.json()).then(j => {
+    if (j.error) { alert(j.error); return; }
+    myPlayerId = j.player_id;
+    roomCode = j.code;
+    saveProfileName(name);
+    saveRejoinStorage(j.code, j.player_id, name);
+    showLobby(j.room);
+  }).catch(e => alert('加入失败：' + e.message)).finally(() => { quickJoin._busy = false; });
+}
+loadLobby();
+setInterval(loadLobby, 5000);
+
+// ── Lobby ──
+function showLobby(room) {
+  leavingRoom = false;
+  $('landing').classList.add('hidden');
+  $('rejoinCard').style.display = 'none';
+  $('backLinkMain').style.display = 'none';
+  $('lobby').classList.remove('hidden');
+  $('lobbyCode').textContent = room.code;
+  renderLobbyPlayers(room);
+  // 房主才显示开始按钮
+  const isHost = room.host_id === myPlayerId;
+  $('hostControls').style.display = isHost ? 'block' : 'none';
+  selectedPuzzleId = null;
+  loadSoupList();
+  startPolling();
+  // 显示闲聊浮窗按钮
+  $('chatFab').style.display = 'flex';
+}
+
+function renderLobbyPlayers(room) {
+  const g = $('lobbyPlayers');
+  const activePlayers = room.players.filter(p => !p.left);
+  g.innerHTML = activePlayers.map((p, i) => {
+    const isHost = p.id === room.host_id;
+    const avatars = ['🦊','🐱','🐼','🦉','🐸','🐯','🐰','🐧'];
+    return `<div class="p-card">
+      <div class="avatar">${icoTag(ICON_MAP[avatars[i % avatars.length]] || 'avatar-fox','ico-em')}</div>
+      <div class="name">${esc(p.name)}${p.id === myPlayerId ? ' (你)' : ''}</div>
+      <div class="role">${isHost ? '房主' : '玩家'}</div>
+    </div>`;
+  }).join('');
+}
+
+// 模式选择
+$('modeFilters').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  selectedMode = b.dataset.m;
+  [...$('modeFilters').querySelectorAll('button')].forEach(x => x.classList.toggle('active', x === b));
+  $('modeHint').textContent = selectedMode === 'casual' ? '不计时、不计分，轻松推理' : '2分钟/回合，计分竞技，挑战最强大脑';
+});
+
+// 难度选择
+$('diffFilters').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  selectedDiff = b.dataset.d;
+  [...$('diffFilters').querySelectorAll('button')].forEach(x => x.classList.toggle('active', x === b));
+  renderSoupSelector();
+});
+
+// 主持风格选择
+$('styleFilters').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  selectedStyle = b.dataset.s;
+  [...$('styleFilters').querySelectorAll('button')].forEach(x => x.classList.toggle('active', x === b));
+});
+
+let selectedPuzzleId = null;
+let soupList = [];
+
+async function loadSoupList(){
+  try{
+    const r = await fetch('/api/room/soups');
+    soupList = await r.json();
+    renderSoupSelector();
+  }catch(e){
+    $('soupSelector').innerHTML = '<div style="color:var(--red);font-size:12px;padding:12px">题库加载失败</div>';
+  }
+}
+
+function renderSoupSelector(){
+  const container = $('soupSelector');
+  let pool = soupList;
+  if(selectedDiff !== '全部') pool = soupList.filter(s => s.diff === selectedDiff);
+  if(!pool.length){ container.innerHTML = '<div style="color:var(--muted);font-size:12px;padding:12px">该难度暂无题目</div>'; return; }
+  container.innerHTML = pool.map(s => {
+    const sel = selectedPuzzleId === s.id;
+    const diffCls = s.diff === '入门' ? 'green' : s.diff === '进阶' ? 'amber' : 'red';
+    return `<div class="soup-chip ${sel ? 'selected' : ''}" data-id="${s.id}"
+      onclick="toggleSoup('${s.id}', this)" title="${esc(s.title)}">
+      <div class="chip-title">${esc(s.title)}</div>
+      <div style="font-size:10px;color:var(--${diffCls});margin-top:2px">${s.diff} · ${s.type1||''}${s.type2?' · '+s.type2:''}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleSoup(id, el){
+  if(selectedPuzzleId === id){ selectedPuzzleId = null; }
+  else { selectedPuzzleId = id; }
+  renderSoupSelector();
+}
+
+$('startBtn').onclick = async () => {
+  try {
+    const body = {player_id: myPlayerId, difficulty: selectedDiff, mode: selectedMode, host_style: selectedStyle};
+    if(selectedPuzzleId) body.puzzle_id = selectedPuzzleId;
+    gameMode = selectedMode;
+    const r = await fetch(`/api/room/${roomCode}/start`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+    const j = await r.json();
+    if (j.error) { alert(j.error); return; }
+    showGame(j.room);
+  } catch(e) { alert('开始失败：' + e.message); }
+};
+
+$('leaveLobbyBtn').onclick = leaveRoom;
+
+// 复制房间码
+$('copyCodeBtn').onclick = async () => {
+  const code = $('lobbyCode').textContent;
+  try {
+    await navigator.clipboard.writeText(code);
+    $('copyCodeBtn').innerHTML = icoTag('check')+' 已复制';
+    setTimeout(() => { $('copyCodeBtn').innerHTML = '<img src="icons/link.svg" class="ico"> 复制房间码'; }, 2000);
+  } catch(e) {
+    // 降级：用旧 API
+    const ta = document.createElement('textarea');
+    ta.value = code; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+    $('copyCodeBtn').innerHTML = icoTag('check')+' 已复制';
+    setTimeout(() => { $('copyCodeBtn').innerHTML = '<img src="icons/link.svg" class="ico"> 复制房间码'; }, 2000);
+  }
+};
+
+// ── Game ──
+function showGame(room) {
+  $('lobby').classList.add('hidden');
+  $('results').classList.add('hidden');
+  $('game').classList.remove('hidden');
+  $('backLinkMain').style.display = 'none';
+  $('gameCode').textContent = room.code;
+  $('puzzleTitle').textContent = room.puzzle_title || '是也不是';
+  $('surfaceText').innerHTML = sanitizeHtml(room.puzzle_surface) || '...';
+  $('statusBadge2').innerHTML = (wsOK ? icoTag('bolt')+' 实时 · ' : '') + (aiOnline ? 'AI 在线' : '○ 离线');
+  gameMode = room.mode || 'casual';
+  $('timerDisplay').style.display = gameMode === 'casual' ? '' : '';
+  // 移动端默认收起汤面
+  if (window.innerWidth <= 720) {
+    $('surfaceCard').classList.add('collapsed');
+  } else {
+    $('surfaceCard').classList.remove('collapsed');
+  }
+  // 重置所有输入控件（第二局时避免残留 disabled 状态）
+  $('revealBtn2').disabled = false;
+  $('guessInput').value = '';
+  renderGamePlayers(room);
+  renderChat(room);
+  updateTurn(room);
+  updateTimer(room, gameMode);
+  // 显示闲聊浮窗按钮
+  $('chatFab').style.display = 'flex';
+  if (room.free_chat) renderFreeChat(room.free_chat);
+}
+
+function toggleSurface() {
+  $('surfaceCard').classList.toggle('collapsed');
+}
+
+function renderGamePlayers(room) {
+  const g = $('gamePlayers');
+  g.innerHTML = room.players.map((p, i) => {
+    const isHost = p.id === room.host_id;
+    const isTurn = i === room.turn_index && room.status === 'playing';
+    const isLeft = p.left;
+    const cls = isLeft ? 'player-item left' : `player-item ${isTurn ? 'active' : ''}`;
+    return `<div class="${cls}">
+      <span class="dot" style="${isLeft ? 'background:#555' : ''}"></span>
+      <span style="${isLeft ? 'color:#666;text-decoration:line-through' : ''}">${esc(p.name)}${p.id === myPlayerId ? ' (你)' : ''}</span>
+      <span style="font-size:11px;color:var(--muted)">${p.score||0}分</span>
+      ${isLeft ? '<span class="turn-tag" style="background:rgba(100,100,100,0.2);color:#777">已离开</span>' : ''}
+      ${isHost && !isLeft ? '<span class="host-tag">房主</span>' : ''}
+      ${isTurn && !isLeft ? '<span class="turn-tag">提问中</span>' : ''}
+    </div>`;
+  }).join('');
+}
+
+function renderChat(room) {
+  const a = $('chatArea');
+  const msgs = (room.chat || []);
+  // 有消息时隐藏占位提示
+  if (msgs.length > 0) {
+    a.innerHTML = msgs.map((c, i) => {
+    if (c.player_id === 'system') {
+      return `<div class="msg msg-sys"><div>${icoTag('face-bulb')} ${esc(c.q)}</div><div style="margin-top:4px;color:var(--gold)">${esc(c.a)}</div></div>`;
+    }
+    const ansClass = c.a === '是' ? 'ans-yes' : c.a === '不是' ? 'ans-no' : c.a === '是也不是' ? 'ans-part' : c.a === '提示' ? 'ans-hint' : 'ans-irr';
+    const ansLabel = c.a === '是' ? '是' : c.a === '不是' ? '不是' : c.a === '是也不是' ? '是，也不是' : c.a === '提示' ? icoTag('face-bulb')+' 提示' : '这不重要';
+    const isMine = c.player_id === myPlayerId;
+    const delta = c.score_delta || 0;
+    const deltaStr = delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : '';
+    const deltaClr = delta > 0 ? 'var(--green)' : 'var(--red)';
+
+    // mood 标记（提问质量）
+    const moodEmoji = {insight:icoTag('mood-insight'), clever:icoTag('mood-clever'), offtrack:icoTag('mood-offtrack'), ridiculous:icoTag('mood-ridiculous')};
+    const moodStr = c.mood && moodEmoji[c.mood] ? '<span style="margin-left:5px;font-size:16px" title="'+c.mood+'">'+moodEmoji[c.mood]+'</span>' : '';
+    // note（AI 的引导/提示）
+    const noteStr = c.note ? '<div style="margin-top:4px;font-size:12px;opacity:.75;font-style:italic">'+esc(c.note)+'</div>' : '';
+
+    // Reactions
+    var reactHtml = '';
+    var reacts = c.reactions || [];
+    var counts = {};
+    reacts.forEach(function(r){ counts[r.emoji] = (counts[r.emoji]||0) + 1; });
+    Object.keys(counts).forEach(function(em){
+      reactHtml += '<span class="react-count">'+(ICON_MAP[em]?icoTag(ICON_MAP[em]):em)+' '+counts[em]+'</span>';
+    });
+
+    return `<div class="msg ${isMine ? 'msg-q' : 'msg-a'}">
+      <div class="who">${isMine ? '你' : esc(c.player_name)} ${deltaStr ? '<span style="font-size:11px;color:'+deltaClr+'">'+deltaStr+'分</span>' : ''}</div>
+      <div>${renderIcons(esc(c.q))}</div>
+      <div style="margin-top:4px;font-size:13px">→ <span class="ans-tag ${ansClass}">${ansLabel}</span>${moodStr}</div>
+      ${noteStr}
+      ${reactHtml ? '<div style="margin-top:4px;font-size:14px">'+reactHtml+'</div>' : ''}
+      <div class="react-btns" style="margin-top:4px;display:flex;gap:4px">
+        <button class="react-btn" onclick="sendReaction(${i},'🤔')" title="震撼"><img src="icons/face-think.svg" style="width:18px;height:18px;vertical-align:middle"></button>
+        <button class="react-btn" onclick="sendReaction(${i},'💡')" title="聪明"><img src="icons/face-bulb.svg" style="width:18px;height:18px;vertical-align:middle"></button>
+        <button class="react-btn" onclick="sendReaction(${i},'😂')" title="离谱"><img src="icons/face-laugh.svg" style="width:18px;height:18px;vertical-align:middle"></button>
+        <button class="react-btn" onclick="sendReaction(${i},'😱')" title="惊人"><img src="icons/face-shock.svg" style="width:18px;height:18px;vertical-align:middle"></button>
+      </div>
+    </div>`;
+  }).join('');
+  } else {
+    // 空状态：显示占位提示
+    a.innerHTML = '<div class="chat-empty"><img src="icons/chat-bubble.svg" style="width:36px;height:36px;margin-bottom:8px;opacity:.55"><div>等待玩家提问...</div><div class="chat-empty-sub">用是非问句开始探索汤底</div></div>';
+  }
+  a.scrollTop = a.scrollHeight;
+}
+
+async function sendReaction(chatIndex, emoji) {
+  try {
+    await fetch(`/api/room/${roomCode}/react`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({player_id:myPlayerId, chat_index:chatIndex, emoji:emoji})
+    });
+  } catch(e){}
+}
+
+// ── Timer ──
+var TIMEOUT = 120; // 挑战模式 2 分钟
+var timerInterval = null;
+var timerLeft = TIMEOUT;
+function startTimer() {
+  stopTimer();
+  timerLeft = TIMEOUT;
+  timerInterval = setInterval(function(){
+    timerLeft--;
+    $('timerDisplay').textContent = timerLeft;
+    if (timerLeft <= 10) $('timerDisplay').style.color = 'var(--red)';
+    if (timerLeft <= 0) {
+      stopTimer();
+      var inp = $('qInput2');
+      if (!inp.disabled && document.getElementById('game') && !document.getElementById('game').classList.contains('hidden')) {
+        fetch(`/api/room/${roomCode}/ask`, {
+          method:'POST',
+          headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({player_id:myPlayerId, question:'（超时跳过）'})
+        }).then(function(r){return r.json();}).then(function(j){
+          if (j.room) { renderGamePlayers(j.room); renderChat(j.room); updateTurn(j.room); updateTimer(j.room, gameMode); }
+        }).catch(function(){});
+      }
+    }
+  }, 1000);
+}
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  $('timerDisplay').style.color = 'var(--gold-light)';
+}
+function updateTimer(room, mode) {
+  if (room.status !== 'playing') { stopTimer(); return; }
+  // 休闲模式：不显示计时器
+  if (mode === 'casual' || !mode) {
+    stopTimer();
+    $('timerDisplay').textContent = '∞';
+    $('timerDisplay').style.color = 'var(--muted)';
+    return;
+  }
+  var current = room.players[room.turn_index];
+  if (!current) { stopTimer(); return; }
+  if (current.id === myPlayerId) {
+    var now = Math.floor(Date.now()/1000);
+    var start = room.turn_start || now;
+    var elapsed = now - start;
+    timerLeft = Math.max(0, TIMEOUT - elapsed);
+    $('timerDisplay').textContent = timerLeft;
+    if (timerLeft <= 10) $('timerDisplay').style.color = 'var(--red)';
+    else $('timerDisplay').style.color = 'var(--gold-light)';
+    if (!timerInterval) startTimer();
+  } else {
+    stopTimer();
+    $('timerDisplay').textContent = '--';
+  }
+}
+
+function updateTurn(room) {
+  if (room.status !== 'playing') return;
+  const current = room.players[room.turn_index];
+  const isMyTurn = current && current.id === myPlayerId;
+  $('qInput2').disabled = !isMyTurn;
+  $('sendBtn2').disabled = !isMyTurn;
+  // 猜汤底随时可抢答，不受回合限制
+  $('guessBtn').disabled = false;
+  // 揭晓汤底只有房主可点
+  $('revealBtn2').disabled = room.host_id !== myPlayerId;
+  $('turnInfo').textContent = isMyTurn ? '轮到你提问 →' : `等待 ${current ? current.name : '?'} 提问...`;
+  if (isMyTurn) {
+    $('qInput2').placeholder = '输入你的问题（是非问句）...';
+    // disabled 时不抢焦点（reveal 后/非轮次/猜汤底弹窗）
+    if ($('qInput2').disabled) return;
+    // 猜汤底弹窗打开时不要抢焦点
+    if (!$('guessModal').classList.contains('hidden')) return;
+    // 闲聊浮窗打开时不要抢焦点
+    if (chatFloatOpen) return;
+    $('qInput2').focus();
+  } else {
+    $('qInput2').placeholder = '等待其他玩家提问...';
+  }
+}
+
+$('sendBtn2').onclick = async () => {
+  if (resultsShown) return;
+  const q = $('qInput2').value.trim();
+  if (!q) return;
+  $('qInput2').value = '';
+  $('sendBtn2').disabled = true;
+  $('qInput2').disabled = true;
+  try {
+    const r = await fetch(`/api/room/${roomCode}/ask`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({player_id: myPlayerId, question: q})
+    });
+    const j = await r.json();
+    if (j.error) { alert(j.error); $('qInput2').disabled = false; $('sendBtn2').disabled = false; return; }
+    // 立即更新UI
+    if (j.room) {
+      renderGamePlayers(j.room);
+      renderChat(j.room);
+      updateTurn(j.room);
+    }
+  } catch(e) { alert('提问失败：' + e.message); $('qInput2').disabled = false; $('sendBtn2').disabled = false; }
+};
+
+$('qInput2').addEventListener('keydown', e => { if (resultsShown) return; if (e.key === 'Enter') $('sendBtn2').click(); });
+
+// ── Guess ──
+$('guessBtn').onclick = () => { $('guessModal').classList.remove('hidden'); $('guessInput').focus(); };
+$('guessCancel').onclick = () => { $('guessModal').classList.add('hidden'); $('guessInput').value = ''; };
+$('guessSubmit').onclick = async () => {
+  const g = $('guessInput').value.trim();
+  if (!g) return;
+  $('guessModal').classList.add('hidden');
+  try {
+    const r = await fetch(`/api/room/${roomCode}/guess`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({player_id: myPlayerId, guess: g})
+    });
+    const j = await r.json();
+    if (j.error) { alert(j.error); return; }
+    if (j.correct) {
+      showResults(j.room);
+    }
+    // 失败的猜测由服务端记录到 chat 中，下次轮询自动显示
+  } catch(e) { alert('提交失败：' + e.message); }
+};
+
+// ── Results ──
+var restartPuzzleId = null;
+var resultsShown = false;
+function showResults(room) {
+  $('game').classList.add('hidden');
+  $('lobby').classList.add('hidden');
+  $('landing').classList.add('hidden');
+  $('results').classList.remove('hidden');
+  resultsShown = true;
+  stopPolling();
+  stopTimer();
+  // 禁用输入框并释放焦点（防止页面飘回输入框）
+  $('qInput2').disabled = true;
+  $('qInput2').blur();
+  $('sendBtn2').disabled = true;
+  $('revealBtn2').disabled = true;
+  // 强制释放任何残留焦点，延迟再确认一次
+  if (document.activeElement) document.activeElement.blur();
+  setTimeout(function(){ if(document.activeElement) document.activeElement.blur(); }, 100);
+  const isWinner = room.winner === myPlayerId;
+  $('trophy').innerHTML = isWinner ? icoTag('trophy','ico-em') : icoTag('party','ico-em');
+  $('resultTitle').textContent = isWinner ? '你赢了！' : '游戏结束';
+  $('winnerName').textContent = room.winner_name ? `${room.winner_name} 猜中了汤底！` : '房主揭晓了汤底';
+  $('truthText').innerHTML = sanitizeHtml(room.truth) || '';
+
+  // 只有房主能看到重开面板
+  if (room.host_id === myPlayerId) {
+    $('restartPanel').style.display = 'block';
+    $('restartWait').style.display = 'none';
+    loadRestartSoups();
+  } else {
+    $('restartPanel').style.display = 'none';
+    $('restartWait').style.display = 'block';
+    // 非房主重新开始轮询，等待房主重启游戏
+    startPolling();
+  }
+}
+
+$('backHomeBtn').onclick = () => {
+  // 如果正在游戏中且被踢出，保留重连信息
+  location.href = 'index.html';
+};
+
+// ── Reveal 按钮 ──
+$('revealBtn2').onclick = async () => {
+  if (!confirm('确定揭晓汤底？本局将结束。')) return;
+  $('qInput2').disabled = true;
+  $('qInput2').blur();
+  $('sendBtn2').disabled = true;
+  $('revealBtn2').disabled = true;
+  try {
+    const r = await fetch(`/api/room/${roomCode}/reveal`, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({player_id:myPlayerId})
+    });
+    const j = await r.json();
+    if (j.room) showResults(j.room);
+  } catch(e) { alert('操作失败'); }
+};
+
+// ── 重开：加载可选题目 ──
+async function loadRestartSoups(){
+  try {
+    const r = await fetch('/api/room/soups');
+    const list = await r.json();
+    renderRestartSoupSel(list);
+    // 类型筛选按钮
+    var types = ['全部'];
+    list.forEach(s => { var t = s.type1; if(t && types.indexOf(t)<0) types.push(t); });
+    var btns = types.map(t => `<button data-t1="${t}" ${t==='全部'?'class="active"':''}>${t}</button>`).join('');
+    $('restartT1').innerHTML = btns;
+    $('restartT1').onclick = function(e){
+      var b = e.target.closest('button'); if(!b) return;
+      [...$('restartT1').querySelectorAll('button')].forEach(x => x.classList.toggle('active', x===b));
+      var filtered = b.dataset.t1 === '全部' ? list : list.filter(s => s.type1 === b.dataset.t1);
+      renderRestartSoupSel(filtered);
+    };
+  } catch(e){}
+}
+
+function renderRestartSoupSel(list){
+  var h = '';
+  list.forEach(s => {
+    var sel = restartPuzzleId === s.id;
+    h += `<div class="soup-chip ${sel?'selected':''}" onclick="toggleRestartSoup('${s.id}')" title="${esc(s.title)}">
+      <div class="chip-title">${esc(s.title)}</div>
+      <div style="font-size:10px;color:var(--muted);margin-top:2px">${s.diff}</div>
+    </div>`;
+  });
+  $('restartSoupSel').innerHTML = h || '<div style="color:var(--muted);font-size:12px">无匹配题目</div>';
+}
+
+function toggleRestartSoup(id){
+  restartPuzzleId = restartPuzzleId === id ? null : id;
+  loadRestartSoups(); // re-render with current filter
+}
+
+$('restartBtn').onclick = async () => {
+  try {
+    const body = {player_id:myPlayerId, mode:gameMode, host_style:selectedStyle};
+    if(restartPuzzleId) body.puzzle_id = restartPuzzleId;
+    const r = await fetch(`/api/room/${roomCode}/restart`, {
+      method: 'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    const j = await r.json();
+    if (j.error) { alert(j.error); return; }
+    restartPuzzleId = null;
+    resultsShown = false;
+    $('results').classList.add('hidden');
+    showGame(j.room);
+    startPolling();
+  } catch(e) { alert('重启失败'); }
+};
+
+// ── Polling（WebSocket 失败时的降级方案）──
+function startPolling() {
+  stopPolling();
+  connectWS();
+  pollTimer = setInterval(pollRoom, 3000);
+  pollRoom();
+}
+
+function stopPolling() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  stopTimer();
+}
+
+async function pollRoom() {
+  if (!roomCode) return;
+  if (wsOK) return; // WebSocket 在线时不轮询
+  try {
+    const r = await fetch(`/api/room/${roomCode}`);
+    const j = await r.json();
+    if (j.error) {
+      stopPolling();
+      alert('房间已关闭');
+      location.href = 'multiplayer.html';
+      return;
+    }
+    handleRoomUpdate(j);
+  } catch(e){}
+}
+
+function handleRoomUpdate(j) {
+    // 更新闲聊消息（独立于游戏状态）
+    if (j.free_chat) renderFreeChat(j.free_chat);
+    // 更新当前阶段
+    if (j.status === 'waiting' && !$('lobby').classList.contains('hidden')) {
+      renderLobbyPlayers(j);
+      $('startBtn').disabled = (j.players || []).filter(function(p){ return !p.left; }).length < 2;
+    } else if (j.status === 'waiting' && !$('game').classList.contains('hidden')) {
+      // 游戏被取消，回到大厅
+      $('game').classList.add('hidden');
+      $('lobby').classList.remove('hidden');
+      renderLobbyPlayers(j);
+    } else if (j.status === 'playing' && !$('game').classList.contains('hidden')) {
+      renderGamePlayers(j);
+      renderChat(j);
+      updateTurn(j);
+      updateTimer(j, j.mode || 'casual');
+    } else if (j.status === 'playing' && !$('lobby').classList.contains('hidden')) {
+      // 房主开始了游戏
+      resultsShown = false;
+      showGame(j);
+    } else if (j.status === 'playing' && !$('results').classList.contains('hidden')) {
+      // 房主重启了游戏，非房主自动加入
+      resultsShown = false;
+      showGame(j);
+      startPolling();
+    } else if (j.status === 'finished' && !resultsShown) {
+      showResults(j);
+    }
+}
+
+// ── WebSocket 实时推送 ──
+let ws = null;
+let wsOK = false;
+let wsRetryTimer = null;
+let leavingRoom = false;
+
+function connectWS() {
+  if (!roomCode || (ws && ws.readyState <= 1)) return;
+  try {
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    ws = new WebSocket(proto + '//' + location.host + '/ws/room/' + roomCode);
+    ws.onopen = () => { wsOK = true; updateNetBadge(); };
+    ws.onmessage = (ev) => {
+      try {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === 'room') handleRoomUpdate(msg.room);
+        else if (msg.type === 'closed') {
+          stopWS();
+          if (!leavingRoom) {
+            stopPolling();
+            alert('房间已关闭');
+            location.href = 'multiplayer.html';
+          }
+        }
+      } catch(e){}
+    };
+    ws.onclose = () => {
+      wsOK = false;
+      updateNetBadge();
+      // 意外掉线：3 秒后重连（降级期间轮询自动接管）
+      if (roomCode && !leavingRoom) {
+        clearTimeout(wsRetryTimer);
+        wsRetryTimer = setTimeout(connectWS, 3000);
+      }
+    };
+    ws.onerror = () => { try{ ws.close(); }catch(e){} };
+  } catch(e) { wsOK = false; }
+}
+
+function updateNetBadge() {
+  const b = $('statusBadge2');
+  if (!b) return;
+  if (wsOK) { b.innerHTML = icoTag('bolt')+' 实时 · ' + (aiOnline ? 'AI 在线' : '离线模拟'); }
+  else { b.textContent = aiOnline ? '● AI 在线' : '○ 离线'; }
+}
+
+function stopWS() {
+  leavingRoom = true;
+  clearTimeout(wsRetryTimer);
+  if (ws) { try { ws.onclose = null; ws.close(); } catch(e){} }
+  ws = null;
+  wsOK = false;
+}
+
+// ── Leave ──
+async function leaveRoom() {
+  leavingRoom = true;
+  stopWS();
+  if (!roomCode || !myPlayerId) { location.href = 'index.html'; return; }
+  try {
+    await fetch(`/api/room/${roomCode}/leave`, {
+      method: 'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({player_id: myPlayerId})
+    });
+  } catch(e){}
+  stopPolling();
+  // 隐藏闲聊浮窗
+  $('chatFab').style.display = 'none';
+  $('chatFloat').classList.add('hidden');
+  chatFloatOpen = false;
+  // 保存重连信息，回到主页可一键重连
+  if (roomCode) {
+    saveRejoinStorage(roomCode, myPlayerId, myName);
+  }
+  location.href = 'index.html';
+}
+
+function saveProfileName(name){
+  try {
+    var p = JSON.parse(localStorage.getItem('turtle_profile') || '{}');
+    if (name && p.name !== name) {
+      p.name = name;
+      if (!p.avatar) p.avatar = '🦊';
+      localStorage.setItem('turtle_profile', JSON.stringify(p));
+    }
+  } catch(e){}
+}
+function saveRejoinStorage(code, playerId, name) {
+  try {
+    localStorage.setItem('turtle_rejoin', JSON.stringify({
+      code: code, player_id: playerId, name: name, ts: Date.now()
+    }));
+  } catch(e){}
+}
+
+function clearRejoinStorage(){
+  try { localStorage.removeItem('turtle_rejoin'); } catch(e){}
+}
+
+$('leaveGameBtn').onclick = leaveRoom;
+
+// ── Sidebar toggle (mobile) ──
+$('sidebarToggle').onclick = () => {
+  $('sidebar').classList.toggle('open');
+  $('sidebarOverlay').classList.toggle('hidden');
+};
+$('sidebarOverlay').onclick = () => {
+  $('sidebar').classList.remove('open');
+  $('sidebarOverlay').classList.add('hidden');
+};
+
+// ── Check AI ──
+async function checkAI() {
+  try {
+    const r = await fetch('/api/ping');
+    const j = await r.json();
+    aiOnline = !!(r.ok && j.ok);
+  } catch(e){ aiOnline = false; }
+}
+checkAI();
+
+// ── 重连检测：加载时检查是否有未完成的房间 ──
+var rejoinPlayerId = null, rejoinCode = null;
+(function(){
+  try {
+    var raw = localStorage.getItem('turtle_rejoin');
+    if (!raw) return;
+    var data = JSON.parse(raw);
+    // 30分钟有效
+    if (Date.now() - data.ts > 30 * 60 * 1000) {
+      clearRejoinStorage();
+      return;
+    }
+    rejoinCode = data.code;
+    rejoinPlayerId = data.player_id || null;
+    $('rejoinCard').style.display = 'block';
+    $('rejoinRoomCode').textContent = data.code;
+    // 预填 join 区
+    $('joinName').value = data.name || '';
+    $('hostName').value = data.name || '';
+  } catch(e){}
+})();
+
+// ── SPA 大厅直达：?code=xxx 自动加入公开房间 ──
+(function(){
+  try {
+    var params = new URLSearchParams(location.search);
+    var c = params.get('code');
+    if (!c) return;
+    var nm = localStorage.getItem('turtle_profile');
+    var name = '';
+    try { if (nm) name = (JSON.parse(nm).name || ''); } catch(e){}
+    if (!name) name = $('joinName').value.trim() || '路人';
+    myName = name;
+    var rid = null;
+    try { var r0 = JSON.parse(localStorage.getItem('turtle_rejoin') || 'null'); if (r0 && r0.code === c && r0.player_id) rid = r0.player_id; } catch(e){}
+    fetch('/api/room/join', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({name: name, code: c, player_id: rid, uid: (window.playerUid?playerUid():'')})
+    }).then(r => r.json()).then(j => {
+      if (j.error) {
+        if (j.error.indexOf('密码') >= 0) {
+          $('joinCode').value = c;
+          try { $('joinCode').scrollIntoView({behavior:'smooth', block:'center'}); } catch(e){}
+          $('joinPwd').focus();
+          alert('该房间需要密码，请填入密码后加入');
+        } else { alert(j.error); }
+        return;
+      }
+      myPlayerId = j.player_id;
+      roomCode = j.code;
+      saveProfileName(name);
+      saveRejoinStorage(j.code, j.player_id, name);
+      showLobby(j.room);
+    }).catch(e => alert('加入失败：' + e.message));
+  } catch(e){}
+})();
+
+$('rejoinLandingBtn').onclick = async () => {
+  if (!rejoinCode || $('rejoinLandingBtn').disabled) return;
+  $('rejoinLandingBtn').disabled = true;
+  try {
+    var name = localStorage.getItem('turtle_profile');
+    var pname = name ? JSON.parse(name).name : $('joinName').value.trim() || '玩家';
+    var body = {code: rejoinCode, name: pname, uid: (window.playerUid?playerUid():'')};
+    if (rejoinPlayerId) body.player_id = rejoinPlayerId;
+    var r = await fetch('/api/room/join', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(body)
+    });
+    var j = await r.json();
+    if (j.error) { alert(j.error); return; }
+    roomCode = rejoinCode;
+    myPlayerId = j.player_id;
+    leavingRoom = false;
+    saveRejoinStorage(roomCode, j.player_id, pname);
+    $('rejoinCard').style.display = 'none';
+    $('landing').classList.add('hidden');
+    if (j.room.status === 'playing') {
+      showGame(j.room);
+    } else {
+      $('lobby').classList.remove('hidden');
+      renderLobbyPlayers(j.room);
+      $('backLinkMain').style.display = 'none';
+      if (j.room.host_id === j.player_id) {
+        $('hostControls').style.display = 'block';
+        $('startBtn').disabled = (j.room.players || []).filter(function(p){ return !p.left; }).length < 2;
+      } else {
+        $('hostControls').style.display = 'none';
+      }
+    }
+    startPolling();
+  } catch(e) { alert('重连失败'); } finally { $('rejoinLandingBtn').disabled = false; }
+};
+
+$('rejoinClearBtn').onclick = () => {
+  clearRejoinStorage();
+  $('rejoinCard').style.display = 'none';
+  roomCode = null;
+  rejoinPlayerId = null;
+};
+
+// ── 闲聊浮窗 ──
+let chatFloatOpen = false;
+let lastFreeChatCount = 0;
+
+function toggleChatFloat() {
+  chatFloatOpen = !chatFloatOpen;
+  $('chatFloat').classList.toggle('hidden', !chatFloatOpen);
+  if (chatFloatOpen) {
+    $('chatUnread').style.display = 'none';
+    const m = $('freeChatMsgs');
+    m.scrollTop = m.scrollHeight;
+    // 锁定焦点到闲聊输入框，防止问答输入框抢焦点
+    $('qInput2').blur();
+    if (document.activeElement) document.activeElement.blur();
+    setTimeout(() => { $('freeChatInput').focus(); }, 50);
+  } else {
+    $('freeChatInput').blur();
+  }
+}
+
+async function sendFreeMsg(text, isEmoji) {
+  if (!roomCode || !myPlayerId) return;
+  const t = text.trim();
+  if (!t) return;
+  // 清空输入框
+  if (!isEmoji) {
+    $('freeChatInput').value = '';
+  }
+  try {
+    await fetch(`/api/room/${roomCode}/say`, {
+      method: 'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({player_id: myPlayerId, text: t})
+    });
+    // 立即重新渲染（下一次 poll 也会刷新）
+    // 这里简单处理：本地立即追加
+  } catch(e){}
+}
+
+function renderFreeChat(messages) {
+  const m = $('freeChatMsgs');
+  if (!messages || messages.length === 0) {
+    m.innerHTML = '<div style="text-align:center;color:var(--muted);font-size:12px;padding:20px 0">随便聊聊～</div>';
+    return;
+  }
+  m.innerHTML = messages.map(msg => {
+    const isMine = msg.pid === myPlayerId;
+    const isEmojiOnly = /^[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]+$/u.test(msg.text) && msg.text.length <= 4;
+    const cls = isMine ? 'mine' : 'other';
+    const emojiCls = isEmojiOnly ? ' emoji-only' : '';
+    return `<div class="fmsg ${cls}${emojiCls}">
+      ${isEmojiOnly ? '' : '<div class="fwho">' + msg.name + '</div>'}
+      ${esc(msg.text)}
+    </div>`;
+  }).join('');
+  // 未读计数（浮窗关闭时）
+  if (!chatFloatOpen) {
+    const newCount = messages.length;
+    if (newCount > lastFreeChatCount) {
+      const unread = newCount - lastFreeChatCount;
+      $('chatUnread').textContent = unread > 99 ? '99+' : unread;
+      $('chatUnread').style.display = 'flex';
+    }
+  }
+  lastFreeChatCount = messages.length;
+  m.scrollTop = m.scrollHeight;
+}
+
+$('freeChatSend').onclick = () => { sendFreeMsg($('freeChatInput').value, false); };
+$('freeChatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendFreeMsg($('freeChatInput').value, false); });
+
+// ── 悬浮按钮拖动 ──
+(function(){
+  const fab = document.getElementById('chatFab');
+  let dragging = false, startX = 0, startY = 0, startRight = 0, startBottom = 0, moved = false;
+
+  function onStart(x, y) {
+    dragging = true; moved = false;
+    const rect = fab.getBoundingClientRect();
+    startX = x; startY = y;
+    startRight = window.innerWidth - rect.right;
+    startBottom = window.innerHeight - rect.bottom;
+  }
+  function onMove(x, y) {
+    if (!dragging) return;
+    const dx = x - startX, dy = y - startY;
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+    let right = startRight - dx;
+    let bottom = startBottom - dy;
+    // 边界限制
+    right = Math.max(8, Math.min(window.innerWidth - 68, right));
+    bottom = Math.max(8, Math.min(window.innerHeight - 68, bottom));
+    fab.style.right = right + 'px';
+    fab.style.bottom = bottom + 'px';
+  }
+  function onEnd() {
+    dragging = false;
+    // 拖动后短暂禁用点击，避免误触发
+    if (moved) {
+      fab.dataset.moved = '1';
+      setTimeout(() => { delete fab.dataset.moved; }, 300);
+    }
+  }
+
+  // 鼠标
+  fab.addEventListener('mousedown', e => { onStart(e.clientX, e.clientY); e.preventDefault(); });
+  document.addEventListener('mousemove', e => onMove(e.clientX, e.clientY));
+  document.addEventListener('mouseup', onEnd);
+  // 触摸
+  fab.addEventListener('touchstart', e => { const t = e.touches[0]; onStart(t.clientX, t.clientY); }, {passive:false});
+  document.addEventListener('touchmove', e => { if (dragging) { const t = e.touches[0]; onMove(t.clientX, t.clientY); e.preventDefault(); } }, {passive:false});
+  document.addEventListener('touchend', onEnd);
+
+  // 点击打开浮窗（拖动后不触发）
+  fab.addEventListener('click', () => {
+    if (fab.dataset.moved) return;
+    toggleChatFloat();
+  });
+})();
+
+// ── Utils ──
+function esc(s) {
+  if (!s) return '';
+  return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+}
+// XSS 净化：先全部转义，再只还原白名单标签（无属性，杜绝注入）
+function sanitizeHtml(html){
+  let s = String(html==null?'':html);
+  s = s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  s = s.replace(/&lt;(\/?)(b|i|em|strong|br)\s*\/?&gt;/gi, function(m, slash, tag){
+    tag = tag.toLowerCase();
+    if(tag === 'br') return '<br>';
+    return '<' + slash + tag + '>';
+  });
+  return s;
+}
+
+// 自动填充用户昵称
+(function(){
+  try{
+    var p = localStorage.getItem('turtle_profile');
+    if(p){
+      p = JSON.parse(p);
+      $('hostName').value = p.name || '';
+      $('joinName').value = p.name || '';
+    }
+  }catch(e){}
+})();
+$('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('joinBtn').click(); });
+$('hostName').addEventListener('keydown', e => { if (e.key === 'Enter') $('createBtn').click(); });
+</script>
+
+
+
+
+<div class="icp-footer"><a href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备2026042014号</a></div>
+<style>
+.icp-footer{ text-align:center; padding:18px 16px calc(env(safe-area-inset-bottom) + 14px); font-size:11px; color:var(--muted-dim, #6b6352); letter-spacing:.04em; }
+.icp-footer a{ color:inherit; text-decoration:none; }
+.icp-footer a:hover{ color:var(--gold-light, #e8c98a); }
+</style>
+
+
+<nav class="tabbar">
+  <a class="tabbar-item" href="index.html"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-home.svg)"></span><span class="tab-lbl">首页</span></a>
+  <a class="tabbar-item active" href="multiplayer.html"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-room.svg)"></span><span class="tab-lbl">房间</span></a>
+  <a class="tabbar-item" href="community.html"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-comm.svg)"></span><span class="tab-lbl">社区</span></a>
+  <a class="tabbar-item" href="profile.html"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-me.svg)"></span><span class="tab-lbl">我的</span></a>
+</nav>
+
+</body>
+</html>

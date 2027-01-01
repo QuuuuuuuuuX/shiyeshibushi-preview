@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>我的 · 是也不是</title>
+<meta name="description" content="海龟汤个人中心：查看通关记录、每日打卡、我的创作与收藏。">
+<meta name="keywords" content="海龟汤,个人中心,我的,战绩">
+<meta property="og:title" content="我的 · 是也不是">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aihgt.site/profile.html">
+<link rel="stylesheet" href="tabbar.css">
+<script src="wx_share.js"></script>
+<script src="common.js"></script>
+<style>
+  :root{
+    --gold:#d0901e; --gold-light:#eabb79; --gold-dim:#936823; --gold-dark:#664610;
+    --ink:#e6dcd0; --ink-dim:#aea394; --muted:#857867; --muted-dim:#554b3e;
+    --bg:#14100b; --bg-deep:#0f0801; --line:rgba(113,96,74,0.3);
+    --green:#6bae6b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{
+    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:linear-gradient(180deg,#0f0801 0%,#14100b 40%,#191410 100%);
+    color:var(--ink); min-height:100vh;
+  }
+  .wrap{max-width:560px;margin:0 auto;padding:20px 16px 90px;}
+  header{
+    display:flex;align-items:center;gap:12px;
+    padding:16px 0 8px;
+  }
+  header h1{font-size:18px;color:var(--gold-light);font-weight:600;}
+  .back{color:var(--muted);text-decoration:none;font-size:14px;}
+  .back:hover{color:var(--gold-light);}
+
+  /* 个人资料卡 */
+  .profile-card{
+    display:flex;align-items:center;gap:14px;
+    padding:18px;
+    border-radius:16px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,0.03);
+    margin-top:12px;
+    cursor:pointer;
+    transition:border-color .2s ease;
+  }
+  .profile-card:hover{border-color:rgba(208,144,30,.5);}
+  .p-avatar{
+    width:56px;height:56px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:30px;
+    background:linear-gradient(135deg,rgba(208,144,30,.25),rgba(208,144,30,.08));
+    border:1px solid rgba(208,144,30,.4);
+  }
+  .p-name{font-size:17px;font-weight:600;color:var(--ink);}
+  .p-edit{font-size:12px;color:var(--muted);margin-top:3px;}
+
+  /* 数据统计 */
+  .stats{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:10px;
+    margin-top:14px;
+  }
+  .stat{
+    text-align:center;padding:14px 8px;
+    border-radius:14px;
+    border:1px solid var(--line);
+    background:rgba(255,255,255,0.03);
+  }
+  .stat .num{font-size:22px;font-weight:700;color:var(--gold-light);}
+  .stat .lbl{font-size:11px;color:var(--muted);margin-top:4px;}
+
+  /* 功能菜单 */
+  .menu{margin-top:16px;border-radius:14px;border:1px solid var(--line);overflow:hidden;background:rgba(255,255,255,0.02);}
+  .menu-item{
+    display:flex;align-items:center;gap:12px;
+    padding:14px 16px;
+    border-bottom:1px solid var(--line);
+    cursor:pointer;
+    text-decoration:none;color:var(--ink);
+    transition:background .15s ease;
+  }
+  .menu-item:last-child{border-bottom:none;}
+  .menu-item:hover{background:rgba(255,255,255,0.04);}
+  .menu-item .mi-ico{font-size:18px;}
+  .menu-item .mi-txt{flex:1;font-size:14px;}
+  .menu-item .mi-val{font-size:12px;color:var(--muted);}
+  .menu-item .mi-arr{color:var(--muted-dim);}
+
+  /* 编辑弹窗 */
+  .modal-overlay{
+    position:fixed;inset:0;z-index:200;
+    display:none;align-items:center;justify-content:center;
+    background:rgba(0,0,0,.6);
+    padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal-box{
+    width:100%;max-width:340px;
+    border-radius:18px;
+    border:1px solid var(--line);
+    background:#1a150f;
+    padding:20px;
+  }
+  .modal-box h2{font-size:16px;color:var(--gold-light);margin-bottom:4px;}
+  .modal-box .sub{font-size:12px;color:var(--muted);margin-bottom:14px;}
+  .modal-box input{
+    width:100%;padding:10px 12px;
+    border-radius:10px;border:1px solid var(--line);
+    background:var(--bg);color:var(--ink);font-size:14px;
+    outline:none;font-family:inherit;
+    margin-bottom:12px;
+  }
+  .modal-box input:focus{border-color:var(--gold);}
+  .avatar-grid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+  .avatar-grid span{
+    width:40px;height:40px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:20px;cursor:pointer;
+    border:1px solid var(--line);
+    transition:all .15s ease;
+  }
+  .avatar-grid span:hover{transform:scale(1.1);border-color:var(--gold);}
+  .avatar-grid span.selected{border-color:var(--gold);background:rgba(208,144,30,.2);}
+  .btn-row{display:flex;gap:8px;}
+  .btn{
+    flex:1;padding:10px;
+    border-radius:10px;border:none;
+    font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;
+  }
+  .btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold-dim));color:#1a1208;}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);}
+  .btn.danger{background:transparent;border:1px solid rgba(212,114,106,.4);color:#d4726a;}
+
+  /* 确认弹窗 */
+  .confirm-box .sub{color:var(--ink-dim);}
+</style>
+<script>
+/* SPA 重定向：老链接跳到新版单页对应视图 */
+if (!location.hash && !/^\?(id|code|daily)=/.test(location.search)) {
+  location.replace('index.html#/me');
+}
+</script>
+</head>
+<body>
+<div class="wrap has-tabbar">
+  <header>
+    <a class="back" href="index.html#/home"><img src="icons/arrow-back.svg" class="ico"> 首页</a>
+    <h1><img src="icons/tab-me.svg" class="ico"> 我的</h1>
+  </header>
+
+  <!-- 个人资料 -->
+  <div class="profile-card" onclick="openEdit()">
+    <div class="p-avatar" id="pAvatar">🦊</div>
+    <div>
+      <div class="p-name" id="pName">未登录</div>
+      <div class="p-edit">点击编辑资料 ›</div>
+    </div>
+  </div>
+
+  <!-- 数据统计 -->
+  <div class="stats">
+    <div class="stat"><div class="num" id="stDone">0</div><div class="lbl">已通关</div></div>
+    <div class="stat"><div class="num" id="stBest">0</div><div class="lbl">S 级</div></div>
+    <div class="stat"><div class="num" id="stStreak">0</div><div class="lbl">连续打卡</div></div>
+  </div>
+
+  <!-- 功能菜单 -->
+  <div class="menu">
+    <div class="menu-item" onclick="showCheckins()">
+      <span class="mi-ico"><img src="icons/calendar.svg" class="ico"></span><span class="mi-txt">每日打卡记录</span>
+      <span class="mi-val" id="miStreak">尚未打卡</span><span class="mi-arr">›</span>
+    </div>
+    <div class="menu-item" onclick="toast('成就系统开发中，敬请期待')">
+      <span class="mi-ico"><img src="icons/trophy.svg" class="ico"></span><span class="mi-txt">我的成就</span>
+      <span class="mi-val" id="miAchieve">开发中</span><span class="mi-arr">›</span>
+    </div>
+    <a class="menu-item" href="index.html#/comm">
+      <span class="mi-ico"><img src="icons/note.svg" class="ico"></span><span class="mi-txt">我的创作</span>
+      <span class="mi-val" id="miPosts">去社区看看</span><span class="mi-arr">›</span>
+    </a>
+    <div class="menu-item" onclick="showFavs()">
+      <span class="mi-ico"><img src="icons/star.svg" class="ico"></span><span class="mi-txt">我的收藏</span>
+      <span class="mi-val" id="miFavs">0 道</span><span class="mi-arr">›</span>
+    </div>
+    <div class="menu-item" onclick="showAbout()">
+      <span class="mi-ico"><img src="icons/book.svg" class="ico"></span><span class="mi-txt">关于游戏</span>
+      <span class="mi-val">v1.0</span><span class="mi-arr">›</span>
+    </div>
+  </div>
+
+  <div style="text-align:center;color:var(--muted-dim);font-size:11px;margin-top:20px;line-height:1.8">
+    是也不是 · AI 推理游戏<br>
+    <a href="https://beian.miit.gov.cn" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">沪ICP备2026042014号</a>
+  </div>
+</div>
+
+<!-- 编辑资料弹窗 -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal-box">
+    <h2>编辑资料</h2>
+    <div class="sub">选择一个头像，起个昵称</div>
+    <input id="nameInput" placeholder="你的昵称" maxlength="12">
+    <div class="avatar-grid" id="avatarGrid"></div>
+    <div class="btn-row">
+      <button class="btn gold" onclick="saveEdit()">保存</button>
+      <button class="btn ghost" onclick="closeEdit()">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 打卡记录弹窗 -->
+<div class="modal-overlay" id="checkinModal">
+  <div class="modal-box">
+    <h2><img src="icons/calendar.svg" class="ico"> 每日打卡</h2>
+    <div class="sub" id="checkinDetail"></div>
+    <div class="btn-row"><button class="btn gold" onclick="closeModal('checkinModal')">知道了</button></div>
+  </div>
+</div>
+
+<!-- 收藏弹窗 -->
+<div class="modal-overlay" id="favModal">
+  <div class="modal-box">
+    <h2><img src="icons/star.svg" class="ico"> 我的收藏</h2>
+    <div class="sub" id="favList"></div>
+    <div class="btn-row"><button class="btn gold" onclick="closeModal('favModal')">关闭</button></div>
+  </div>
+</div>
+
+<!-- 关于弹窗 -->
+<div class="modal-overlay" id="aboutModal">
+  <div class="modal-box">
+    <h2>关于游戏</h2>
+    <div class="sub" style="line-height:1.9">
+      海龟汤是一款 AI 驱动的推理游戏：<br>
+      对着反常汤面提问，主持人只回答「是/不是/这不重要/是也不是」，一步步还原真相。<br><br>
+      • 单人模式 · 82+ 道精选汤<br>
+      • 多人对战 · 好友实时 PK<br>
+      • 每日一汤 · 连续打卡<br>
+      • 社区创作 · 人人可出题<br><br>
+      <a href="https://beian.miit.gov.cn" target="_blank" rel="noopener" style="color:var(--gold-light)">沪ICP备2026042014号</a>
+    </div>
+    <div class="btn-row"><button class="btn gold" onclick="closeModal('aboutModal')">关闭</button></div>
+  </div>
+</div>
+
+
+<nav class="tabbar">
+  <a class="tabbar-item" href="index.html#/home"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-home.svg)"></span><span class="tab-lbl">首页</span></a>
+  <a class="tabbar-item" href="multiplayer.html"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-room.svg)"></span><span class="tab-lbl">房间</span></a>
+  <a class="tabbar-item" href="index.html#/comm"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-comm.svg)"></span><span class="tab-lbl">社区</span></a>
+  <a class="tabbar-item active" href="index.html#/me"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-me.svg)"></span><span class="tab-lbl">我的</span></a>
+</nav>
+
+<script>
+const $ = id => document.getElementById(id);
+const AVATARS = ['🦊','🐱','🐼','🦉','🐸','🐯','🐰','🐧','🐲','🦄','🐨','🦁','🐶','🐵','🦋','🐙','🐢','🦜','🐬','🦖'];
+
+function getProfile(){ try{ var p = localStorage.getItem('turtle_profile'); return p ? JSON.parse(p) : null; }catch(e){ return null; } }
+function saveProfile(p){ localStorage.setItem('turtle_profile', JSON.stringify(p)); }
+function openModal(id){ $(id).classList.add('show'); }
+function closeModal(id){ $(id).classList.remove('show'); }
+
+// ── 进度数据 ──
+function getProgress(){ try{ return JSON.parse(localStorage.getItem('turtle_soup_progress') || '{}'); }catch(e){ return {}; } }
+function getStreak(){ try{ return JSON.parse(localStorage.getItem('turtle_daily_streak') || '{"last":"","count":0}'); }catch(e){ return {"last":"","count":0}; } }
+function getFavs(){ try{ return JSON.parse(localStorage.getItem('turtle_soup_favs') || '[]'); }catch(e){ return []; } }
+
+// ── 渲染 ──
+function render(){
+  const p = getProfile();
+  $('pAvatar').innerHTML = icoTag(ICON_MAP[p ? (p.avatar || '🦊') : '🦊'] || 'avatar-fox','ico-em');
+  $('pName').textContent = p ? (p.name || '汤友') : '未登录';
+  const prog = getProgress();
+  const titles = {done:'done', doing:'doing'};
+  let done = 0, best = 0;
+  Object.keys(prog).forEach(id => {
+    if (prog[id].status === 'done') done++;
+    if (prog[id].best === 'S') best++;
+  });
+  $('stDone').textContent = done;
+  $('stBest').textContent = best;
+  const st = getStreak();
+  $('stStreak').textContent = st.count || 0;
+  $('miStreak').innerHTML = st.count ? '<img src="icons/fire.svg" class="ico-sm"> 连续 ' + st.count + ' 天' : '尚未打卡';
+  $('miFavs').textContent = getFavs().length + ' 道';
+}
+// 我的创作：从社区 posts 找同名作者（简化：提示跳转社区）
+function loadPostsCount(){
+  fetch('/api/posts').then(r => r.json()).then(list => {
+    const p = getProfile();
+    if (p && Array.isArray(list) && list.length) {
+      const mine = list.filter(x => x.author === p.name).length;
+      if (mine > 0) $('miPosts').textContent = mine + ' 篇';
+    }
+  }).catch(()=>{});
+}
+
+// ── 编辑资料 ──
+let selAvatar = '🦊';
+function openEdit(){
+  const p = getProfile();
+  selAvatar = p ? (p.avatar || '🦊') : '🦊';
+  $('nameInput').value = p ? (p.name || '') : '';
+  renderAvatars();
+  openModal('editModal');
+}
+function renderAvatars(){
+  $('avatarGrid').innerHTML = AVATARS.map(a =>
+    '<span class="' + (a === selAvatar ? 'selected' : '') + '" onclick="pickAvatar(\'' + a + '\')">' + icoTag(ICON_MAP[a],'ico-em') + '</span>'
+  ).join('');
+}
+function pickAvatar(a){ selAvatar = a; renderAvatars(); }
+function closeEdit(){ closeModal('editModal'); }
+function saveEdit(){
+  const name = $('nameInput').value.trim();
+  if (!name) { toast('请输入昵称'); return; }
+  let p = getProfile() || {};
+  p.name = name.slice(0,12);
+  p.avatar = selAvatar;
+  saveProfile(p);
+  closeModal('editModal');
+  render();
+  toast('已保存');
+}
+
+// ── 打卡记录 ──
+function showCheckins(){
+  const st = getStreak();
+  $('checkinDetail').innerHTML = st.count > 0
+    ? '<img src="icons/fire.svg" class="ico"> 已连续打卡 <b style="color:var(--gold-light)">' + st.count + '</b> 天<br>最近打卡：' + esc(st.last || '—') + '<br><br>每天来首页玩「今日特供汤」即可打卡！'
+    : '还没有打卡记录<br><br>每天来首页玩「今日特供汤」即可打卡！';
+  openModal('checkinModal');
+}
+
+// ── 收藏 ──
+function showFavs(){
+  const favs = getFavs();
+  $('favList').innerHTML = favs.length
+    ? '已收藏 <b style="color:var(--gold-light)">' + favs.length + '</b> 道汤<br><br>收藏功能在单人模式结算页使用（收藏这道汤）'
+    : '还没有收藏<br><br>在单人模式结算页可以收藏喜欢的汤';
+  openModal('favModal');
+}
+
+// ── 关于 ──
+function showAbout(){ openModal('aboutModal'); }
+
+render();
+loadPostsCount();
+</script>
+</body>
+</html>

@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>是也不是 · 在线玩汤</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#100e0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="是也不是">
+<script>
+window.addEventListener('load',function(){if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}});
+</script>
+<link rel="preconnect" href="https://fonts.loli.net">
+<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
+<link href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  /* ═══════════════════════════════════════════
+     Impeccable Design System — 玩汤页
+     ═══════════════════════════════════════════ */
+
+  :root{
+    --hue: 75;
+    --gold: #d0901e;
+    --gold-light: #eabb79;
+    --gold-dim: #6f4e1a;
+    --ink: #e6dcd0;
+    --muted: #857867;
+    --muted-dim: #554b3e;
+    --bg-deep: #0f0801;
+    --card: #190f03;
+    --line: rgba(113, 96, 74, 0.3);
+    --line-strong: rgba(116, 95, 67, 0.5);
+
+    --red: #bd413f;
+    --green: #419547;
+    --teal: #36816f;
+
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.35);
+    --shadow-glow: 0 0 20px rgba(208, 144, 30, 0.15);
+
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+    --ease-out-quint: cubic-bezier(0.2, 1, 0.4, 1);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+    --duration-instant: 100ms;
+    --duration-fast: 220ms;
+    --duration-normal: 350ms;
+    --duration-slow: 500ms;
+
+    --font-display: 'Noto Serif SC', 'LXGW WenKai', serif;
+    --font-body: 'LXGW WenKai', 'PingFang SC', sans-serif;
+
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 20px;
+    --radius-full: 999px;
+  }
+
+  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+  html{ scroll-behavior: smooth; }
+  body{
+    font-family: var(--font-body);
+    color: var(--ink); min-height:100vh;
+    display:flex; flex-direction:column;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(101, 131, 163, 0.07) 0%, transparent 50%),
+      linear-gradient(180deg, #070200 0%, #100700 40%, #130c03 100%);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible{
+    outline:2px solid var(--gold);
+    outline-offset:2px;
+    border-radius: var(--radius-sm);
+  }
+  ::selection{ background: rgba(208, 144, 30, 0.3); }
+
+  /* ── 顶栏 ── */
+  .topbar{
+    display:flex; align-items:center; gap:10px;
+    padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
+    border-bottom:1px solid var(--line);
+    background: rgba(13, 6, 0, 0.8);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    flex-wrap:wrap;
+    position:sticky; top:0; z-index:20;
+  }
+  .back{
+    color: var(--muted);
+    text-decoration:none;
+    font-size: clamp(12px, 1.5vw, 13px);
+    padding:6px 14px;
+    border:1px solid var(--line);
+    border-radius: var(--radius-full);
+    transition: all var(--duration-instant) var(--ease-out-quart);
+    font-weight:500;
+    white-space:nowrap;
+  }
+  .back:hover{ color: var(--gold-light); border-color: var(--gold); background: rgba(208,144,30,.06); }
+  .title{
+    font-family: var(--font-display);
+    font-size:16px; font-weight:700;
+    color: var(--gold-light);
+    flex:1; min-width:0;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .tag{
+    font-size:11px; padding:2px 8px;
+    border-radius: var(--radius-full);
+    border:1px solid var(--line);
+    color: var(--muted);
+  }
+  .tag.diff{
+    color: var(--gold-light);
+    border-color: rgba(195, 149, 83, 0.35);
+    background: rgba(181, 154, 117, 0.08);
+  }
+
+  /* ── 汤面卡片 ── */
+  .surface-card{
+    position:relative;
+    background: var(--card);
+    border-bottom:1px solid var(--line);
+    padding:20px 18px;
+    font-size:15px; line-height:1.9;
+    overflow:hidden;
+  }
+  .surface-card::before{
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity:.7;
+  }
+  .surface-card .lb{
+    font-size:11px; color: var(--gold);
+    margin-bottom:8px; font-weight:600;
+    letter-spacing:1px;
+    text-transform:uppercase;
+  }
+
+  /* ── 聊天区 ── */
+  .chat-area{
+    flex:1; overflow-y:auto;
+    padding:18px 16px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .msg{
+    max-width:86%;
+    padding:10px 14px;
+    border-radius: var(--radius-md);
+    font-size:14px; line-height:1.7;
+    word-break:break-word;
+    animation: msgIn var(--duration-normal) var(--ease-out-quart) both;
+  }
+  @keyframes msgIn{
+    from{ opacity:0; transform: translateY(10px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+  .msg-q{
+    align-self:flex-end;
+    background: linear-gradient(135deg, #2a1c07, #1f1303);
+    border:1px solid rgba(195, 149, 83, 0.25);
+    color: var(--ink);
+    border-bottom-right-radius:4px;
+    box-shadow: var(--shadow-sm);
+  }
+  .msg-a{
+    align-self:flex-start;
+    background: var(--card);
+    border:1px solid var(--line);
+    color: var(--ink);
+    border-bottom-left-radius:4px;
+    box-shadow: var(--shadow-sm);
+  }
+  .msg .ans-tag{
+    display:inline-block;
+    padding:1px 8px;
+    border-radius: var(--radius-full);
+    font-size:11px; font-weight:600;
+    margin-right:6px;
+  }
+  .ans-yes{ background: rgba(65, 149, 71, 0.16); color: var(--green); }
+  .ans-no{ background: rgba(189, 65, 63, 0.16); color: var(--red); }
+  .ans-irr{ background: rgba(113, 96, 74, 0.18); color: var(--muted); }
+  .ans-part{ background: rgba(181, 134, 41, 0.16); color: #cc9c42; }
+  .ans-hint{ background: rgba(208, 144, 30, 0.16); color: var(--gold-light); }
+  .msg .note{
+    font-size:12px; opacity:.75;
+    margin-top:4px; font-style:italic;
+    color: var(--muted);
+  }
+  .chat-empty{
+    text-align:center; color: var(--muted-dim);
+    font-size:13px; padding:34px 0;
+    letter-spacing:0.5px;
+  }
+
+  /* ── 汤底卡片 ── */
+  .truth-card{
+    display:none;
+    margin:0 16px 16px;
+    background: rgba(189, 65, 63, 0.08);
+    border:1px solid rgba(189, 65, 63, 0.3);
+    border-radius: var(--radius-md);
+    padding:14px;
+    font-size:14px; line-height:1.9;
+  }
+  .truth-card.show{ display:block; animation: revealSlide var(--duration-slow) var(--ease-out-quint) both; }
+  @keyframes revealSlide{
+    from{ opacity:0; transform: translateY(14px); }
+    to{ opacity:1; transform: translateY(0); }
+  }
+  .truth-card .lb{ font-size:11px; color: var(--red); margin-bottom:4px; font-weight:600; letter-spacing:1px; }
+  .truth-card .clues{ margin-top:8px; font-size:12px; color: var(--muted); line-height:1.8; }
+
+  /* ── 猜中横幅 ── */
+  .solved-banner{
+    display:none;
+    margin:0 16px 12px;
+    background: rgba(65, 149, 71, 0.08);
+    border:1px solid rgba(65, 149, 71, 0.3);
+    border-radius: var(--radius-md);
+    padding:12px 14px;
+    font-size:13px; color: var(--green);
+    line-height:1.7;
+  }
+  .solved-banner.show{ display:block; }
+
+  /* ── 输入区 ── */
+  .input-bar{
+    padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);
+    border-top:1px solid var(--line);
+    background: rgba(13, 6, 0, 0.85);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display:flex; flex-direction:column; gap:8px;
+  }
+  .input-row{ display:flex; gap:8px; align-items:center; }
+  .input-row input{
+    flex:1; min-width:0;
+    background: rgba(4, 1, 0, 0.7);
+    border:1px solid var(--line);
+    border-radius: var(--radius-md);
+    padding:11px 14px;
+    color: var(--ink);
+    font-size:16px;
+    outline:none;
+    font-family: inherit;
+    transition: border-color var(--duration-instant) var(--ease-out-quart), box-shadow var(--duration-fast) var(--ease-out-quart);
+  }
+  .input-row input:focus{
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.15), 0 0 16px rgba(208, 144, 30, 0.1);
+  }
+  .input-row input:disabled{ opacity:.45; }
+  .send{
+    background: linear-gradient(135deg, var(--gold), #845a0f);
+    color: var(--bg-deep);
+    border:none;
+    border-radius: var(--radius-md);
+    padding:11px 18px;
+    font-size:14px; font-weight:600;
+    cursor:pointer;
+    font-family: inherit;
+    position:relative; overflow:hidden;
+    transition: all var(--duration-instant) var(--ease-out-quart);
+  }
+  .send::after{
+    content:'';
+    position:absolute; inset:0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent);
+    opacity:0;
+    transition: opacity var(--duration-fast) var(--ease-out-quart);
+  }
+  .send:hover::after{ opacity:1; box-shadow: var(--shadow-glow); }
+  .send:active{ transform: scale(0.98); }
+  .send:disabled{ opacity:.4; cursor:not-allowed; }
+
+  .tools{ display:flex; gap:8px; }
+  .tool-btn{
+    flex:1;
+    padding:9px;
+    border:1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--muted);
+    font-size:13px;
+    cursor:pointer;
+    font-family: inherit;
+    transition: all var(--duration-instant) var(--ease-out-quart);
+  }
+  .tool-btn:hover{ color: var(--gold-light); border-color: var(--gold); background: rgba(173, 155, 131, 0.04); }
+  .tool-btn.reveal:hover{ color: var(--red); border-color: var(--red); background: rgba(189, 65, 63, 0.06); }
+  .tool-btn.guess{
+    border-color: rgba(195, 149, 83, 0.4);
+    color: var(--gold-light);
+    font-weight:600;
+  }
+  .tool-btn.guess:hover{ background: rgba(195, 149, 83, 0.12); box-shadow: var(--shadow-glow); }
+  .tool-btn:disabled{ opacity:.4; cursor:not-allowed; }
+
+  .loading{ text-align:center; padding:60px 0; color: var(--muted); font-size:14px; }
+  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.3} }
+  .pulse{ animation:pulse 1.5s infinite; }
+
+  /* ── 猜汤底弹窗 ── */
+  .guess-mask{
+    position:fixed; inset:0;
+    background: rgba(1, 0, 0, 0.82);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index:200;
+    display:none;
+    align-items:center; justify-content:center;
+    padding:16px;
+  }
+  .guess-mask.show{ display:flex; animation: maskFadeIn var(--duration-normal) var(--ease-out-quart) both; }
+  @keyframes maskFadeIn{ from{ opacity:0; } to{ opacity:1; } }
+  .guess-box{
+    width:min(440px, 100%);
+    background: linear-gradient(180deg, #1f1303, #0f0801);
+    border:1px solid rgba(202, 147, 62, 0.35);
+    border-radius: var(--radius-lg);
+    padding:24px 22px;
+    box-shadow: var(--shadow-md), var(--shadow-glow);
+    animation: boxSlideUp var(--duration-normal) var(--ease-out-quint) both;
+  }
+  @keyframes boxSlideUp{
+    from{ opacity:0; transform: translateY(22px) scale(0.97); }
+    to{ opacity:1; transform: translateY(0) scale(1); }
+  }
+  .guess-box h2{
+    font-family: var(--font-display);
+    font-size:17px;
+    color: var(--gold-light);
+    margin-bottom:8px;
+  }
+  .guess-box .sub{
+    font-size:12px; color: var(--muted);
+    margin-bottom:16px; line-height:1.7;
+  }
+  .guess-box textarea{
+    width:100%;
+    background: rgba(6, 3, 0, 0.8);
+    border:1px solid var(--line);
+    border-radius: var(--radius-md);
+    color: var(--ink);
+    font-size:14px;
+    padding:12px 14px;
+    outline:none;
+    font-family: inherit;
+    line-height:1.7;
+    resize:vertical;
+    min-height:90px;
+    transition: border-color var(--duration-instant) var(--ease-out-quart), box-shadow var(--duration-fast) var(--ease-out-quart);
+  }
+  .guess-box textarea:focus{
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.15);
+  }
+  .guess-actions{ display:flex; gap:10px; margin-top:16px; }
+  .gbtn{
+    flex:1;
+    padding:11px;
+    border-radius: var(--radius-md);
+    border:none;
+    font-size:14px; font-weight:600;
+    cursor:pointer;
+    font-family: inherit;
+    transition: all var(--duration-instant) var(--ease-out-quart);
+    position:relative; overflow:hidden;
+  }
+  .gbtn.primary{
+    background: linear-gradient(135deg, var(--gold), #845a0f);
+    color: var(--bg-deep);
+  }
+  .gbtn.primary::after{
+    content:'';
+    position:absolute; inset:0;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent);
+    opacity:0;
+    transition: opacity var(--duration-fast) var(--ease-out-quart);
+  }
+  .gbtn.primary:hover::after{ opacity:1; box-shadow: var(--shadow-glow); }
+  .gbtn.primary:active{ transform: scale(0.98); }
+  .gbtn.ghost{
+    background: transparent;
+    border:1px solid var(--line);
+    color: var(--muted);
+    font-weight:500;
+  }
+  .gbtn.ghost:hover{ color: var(--gold-light); border-color: var(--gold); }
+
+  .msg-guess-ans{
+    align-self:flex-start;
+    max-width:86%;
+    padding:10px 14px;
+    border-radius: var(--radius-md);
+    font-size:14px; line-height:1.7;
+    word-break:break-word;
+    border-bottom-left-radius:4px;
+    animation: msgIn var(--duration-normal) var(--ease-out-quart) both;
+  }
+  .msg-guess-ans.ok{ background: rgba(65, 149, 71, 0.12); border:1px solid rgba(65, 149, 71, 0.3); color: var(--green); }
+  .msg-guess-ans.fail{ background: rgba(189, 65, 63, 0.1); border:1px solid rgba(189, 65, 63, 0.3); color: var(--red); }
+
+  @keyframes pop{
+    0%{ transform: scale(.6); opacity:0 }
+    70%{ transform: scale(1.15) }
+    100%{ transform: scale(1); opacity:1 }
+  }
+  .pop{ animation:pop .45s var(--ease-out-quart); }
+
+  /* ── 无障碍：减少动效 ── */
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* ── 移动端 ── */
+  @media (max-width: 520px){
+    .msg, .msg-guess-ans{ max-width:92%; }
+    .surface-card{ padding:16px 14px; }
+  }
+</style>
+
+<meta name="description" content="在线玩玩家创作的海龟汤：读汤面、提问推理、猜中汤底。">
+<meta name="keywords" content="海龟汤,在线玩,推理游戏,猜谜">
+<meta property="og:title" content="是也不是 · 在线玩汤">
+<meta property="og:description" content="在线玩玩家创作的海龟汤：读汤面、提问推理、猜中汤底。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aihgt.site/play.html">
+<meta property="og:image" content="https://aihgt.site/icon-512.png">
+<script src="wx_share.js"></script>
+<script src="common.js"></script>
+<link rel="stylesheet" href="tabbar.css">
+</head>
+<body>
+<div class="topbar">
+  <a class="back" href="community.html"><img src="icons/arrow-back.svg" class="ico"> 返回社区</a>
+  <span class="title" id="pTitle">加载中…</span>
+  <span class="tag diff" id="pDiff"></span>
+  <span class="tag" id="pType"></span>
+</div>
+<div id="loading" class="loading pulse">端上汤来…</div>
+
+<div id="game" style="display:none;flex:1;flex-direction:column;min-height:0;">
+  <div class="surface-card">
+    <div class="lb"><img src="icons/book.svg" class="ico"> 汤面</div>
+    <div id="pSurface"></div>
+  </div>
+  <div class="solved-banner" id="solvedBanner"></div>
+  <div class="chat-area" id="chatArea"></div>
+  <div class="truth-card" id="truthCard"></div>
+  <div class="input-bar">
+    <div class="tools">
+      <button class="tool-btn guess" id="guessBtn" onclick="openGuess()"><img src="icons/crystal-ball.svg" class="ico"> 猜汤底</button>
+      <button class="tool-btn reveal" id="revealBtn" onclick="revealTruth()"><img src="icons/unlock.svg" class="ico"> 揭晓汤底</button>
+    </div>
+    <div class="input-row">
+      <input id="qInput" placeholder="用「是不是…」提问…" maxlength="200" disabled>
+      <button class="send" id="sendBtn" onclick="sendQ()" disabled>提问</button>
+    </div>
+  </div>
+</div>
+
+<!-- 猜汤底弹窗 -->
+<div class="guess-mask" id="guessMask" onclick="if(event.target===this)closeGuess()">
+  <div class="guess-box">
+    <h2><img src="icons/crystal-ball.svg" class="ico"> 猜汤底</h2>
+    <div class="sub">说出你认为的完整真相。触及核心反转就算猜中，措辞不必一字不差。</div>
+    <textarea id="guessInput" placeholder="我觉得真相是……" maxlength="500"></textarea>
+    <div class="guess-actions">
+      <button class="gbtn ghost" onclick="closeGuess()">取消</button>
+      <button class="gbtn primary" id="guessSubmitBtn" onclick="submitGuess()">提交猜测</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+var postId=new URLSearchParams(location.search).get('id');
+var chatLog=[], solved=false;
+
+
+function ansLabel(a){
+  if(a==='是') return ['是','ans-yes'];
+  if(a==='不是') return ['不是','ans-no'];
+  if(a==='是也不是') return ['是，也不是','ans-part'];
+  if(a==='提示') return [icoTag('face-bulb')+' 提示','ans-hint'];
+  return ['这不重要','ans-irr'];
+}
+function renderChat(){
+  const box=$('chatArea');
+  box.innerHTML=chatLog.map(m=>{
+    if(m.guess){
+      return '<div class="msg msg-q">'+icoTag('crystal-ball')+' '+esc(m.q)+'</div>'+
+        '<div class="msg-guess-ans '+(m.correct?'ok':'fail')+'">'+esc(m.a)+'</div>';
+    }
+    if(m.q){
+      return '<div class="msg msg-q">'+esc(m.q)+'</div>'+
+        '<div class="msg msg-a"><span class="ans-tag '+m.cls+'">'+m.tag+'</span>'+(m.note?'<div class="note">'+esc(m.note)+'</div>':'')+'</div>';
+    }
+    return '';
+  }).join('') || '<div class="chat-empty">用「是不是…」提问，一步步还原真相</div>';
+  box.scrollTop=box.scrollHeight;
+}
+async function init(){
+  if(!postId){ alert('缺少帖子'); location.href='community.html'; return; }
+  try{
+    const r=await fetch('/api/posts/'+postId);
+    if(r.status===404){ alert('帖子不存在'); location.href='community.html'; return; }
+    const p=await r.json();
+    const s=p.soup;
+    if(!s){ alert('这篇帖子没有附作品，无法游玩'); location.href='community.html'; return; }
+    $('pTitle').textContent=s.title;
+    $('pDiff').textContent=s.diff||'';
+    $('pType').textContent=s.type1||'';
+    $('pSurface').textContent=s.surface;
+    $('truthCard').innerHTML='<div class="lb"><img src="icons/unlock.svg" class="ico"> 汤底（真相）</div>'+esc(s.truth)+
+      (s.clues&&s.clues.length?'<div class="clues">'+icoTag('face-bulb')+' 线索：'+(s.clues.map(esc).join(' · '))+'</div>':'');
+    chatLog=(s.chat||[]).map(c=>({q:c.q,a:c.a,note:c.note||'',tag:ansLabel(c.a||'')[0],cls:ansLabel(c.a||'')[1]}));
+    renderChat();
+    $('loading').style.display='none';
+    $('game').style.display='flex';
+    $('qInput').disabled=false; $('sendBtn').disabled=false;
+    setTimeout(()=>$('qInput').focus(),100);
+  }catch(e){ $('loading').textContent='加载失败：'+e.message; }
+}
+async function askQ(text){
+  if(!text){ $('qInput').focus(); return; }
+  chatLog.push({q:text,a:'…',note:'',tag:'…',cls:'ans-irr'});
+  renderChat();
+  $('qInput').value='';
+  try{
+    const r=await fetch('/api/posts/'+postId+'/ask',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:text})
+    });
+    const j=await r.json();
+    const [tag,cls]=ansLabel(j.ans||'这不重要');
+    const last=chatLog[chatLog.length-1];
+    last.a=j.ans; last.note=j.note||''; last.tag=tag; last.cls=cls;
+    renderChat();
+  }catch(e){ toast('请求失败'); }
+}
+function sendQ(){ askQ($('qInput').value.trim()); }
+function revealTruth(){ $('truthCard').classList.add('show'); $('truthCard').scrollIntoView({behavior:'smooth'}); }
+
+/* ── 猜汤底 ── */
+function openGuess(){ if(solved){ alert('已经猜中了！'); return; } $('guessMask').classList.add('show'); $('guessInput').focus(); }
+function closeGuess(){ $('guessMask').classList.remove('show'); }
+async function submitGuess(){
+  const txt=$('guessInput').value.trim();
+  if(!txt){ $('guessInput').focus(); return; }
+  closeGuess();
+  chatLog.push({q:txt,a:'判断中…',guess:true,correct:false});
+  renderChat();
+  try{
+    const r=await fetch('/api/posts/'+postId+'/guess',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({guess:txt})
+    });
+    const j=await r.json();
+    const last=chatLog[chatLog.length-1];
+    if(j.correct){
+      last.a=icoTag('check')+' 猜中汤底！'; last.correct=true; solved=true;
+      // 显示完整真相
+      $('solvedBanner').innerHTML=icoTag('party')+' <b>猜中汤底！</b><br>'+esc(j.feedback||'完全正确！');
+      $('solvedBanner').classList.add('show','pop');
+      $('truthCard').classList.add('show');
+      $('guessBtn').disabled=true;
+    } else {
+      last.a=icoTag('cross')+' 未猜中：'+(j.feedback||'再想想');
+      last.correct=false;
+    }
+    renderChat();
+  } catch(e){
+    const last=chatLog[chatLog.length-1];
+    last.a=icoTag('cross')+' 请求失败'; last.correct=false;
+    renderChat();
+  }
+}
+$('guessInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); submitGuess(); } });
+
+$('qInput').addEventListener('keydown',e=>{ if(e.key==='Enter') sendQ(); });
+function toast(m){ /* 轻提示 */ }
+init();
+</script>
+
+
+
+
+<div class="icp-footer"><a href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备2026042014号</a></div>
+<style>
+.icp-footer{ text-align:center; padding:18px 16px calc(env(safe-area-inset-bottom) + 14px); font-size:11px; color:var(--muted-dim, #6b6352); letter-spacing:.04em; }
+.icp-footer a{ color:inherit; text-decoration:none; }
+.icp-footer a:hover{ color:var(--gold-light, #e8c98a); }
+</style>
+
+</body>
+</html>

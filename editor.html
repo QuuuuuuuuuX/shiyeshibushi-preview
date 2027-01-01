@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>题库管理 · 是也不是</title>
+<style>
+  :root{ --bg:#0d0d18; --card:#151528; --ink:#e0d6c2; --muted:#8a7a60;
+    --line:rgba(201,169,110,0.12); --gold:#c9a96e; --gold-light:#d4b87a;
+    --blue:#7eb8da; --teal:#5fa89a; --red:#d4726a; --green:#6bae6b;
+    --purple:#a89bc9; --shadow:0 4px 24px rgba(0,0,0,0.35); }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"LXGW WenKai","PingFang SC","Microsoft YaHei",serif;
+    background:var(--bg);color:var(--ink);line-height:1.7;}
+  .wrap{max-width:780px;margin:0 auto;padding:20px 16px 90px;}
+  header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+  h1{font-size:20px;margin:0;font-weight:600;letter-spacing:1px;color:var(--gold-light);}
+  .homelink{color:var(--gold);text-decoration:none;opacity:.6;font-weight:400;font-size:18px;}
+  .homelink:hover{opacity:1;}
+  .tip{font-size:12px;color:var(--muted);background:rgba(201,169,110,0.06);
+    border:1px solid rgba(201,169,110,0.1);border-radius:12px;padding:10px 14px;
+    margin-bottom:16px;line-height:1.6;}
+  .tip code{background:rgba(201,169,110,0.08);padding:2px 8px;border-radius:6px;font-size:11px;color:var(--gold);}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+  .toolbar button,.toolbar label.imp{padding:10px 16px;border-radius:10px;
+    border:1px solid rgba(201,169,110,0.15);background:var(--card);color:var(--ink);
+    font-size:13px;cursor:pointer;display:inline-flex;align-items:center;font-family:inherit;transition:all .12s;}
+  .toolbar button.primary{background:var(--gold);color:#0d0d18;border-color:var(--gold);font-weight:600;}
+  .toolbar button.warn{border-color:rgba(212,114,106,0.3);color:var(--red);}
+  .toolbar button:hover,.toolbar label.imp:hover{filter:brightness(1.1);}
+  .status{font-size:13px;color:var(--muted);min-height:20px;margin:6px 0 16px;}
+  details.soop{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:14px;overflow:hidden;box-shadow:var(--shadow);}
+  details.soop>summary{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer;font-weight:600;list-style:none;color:var(--ink);}
+  details.soop>summary::-webkit-details-marker{display:none;}
+  .soop .idx{background:rgba(201,169,110,0.1);color:var(--gold);border-radius:6px;padding:2px 8px;font-size:12px;}
+  .soop .d{font-size:10px;padding:2px 8px;border-radius:999px;font-weight:600;}
+  .soop .d.入门{background:rgba(107,174,107,0.12);color:var(--green);}
+  .soop .d.进阶{background:rgba(196,147,80,0.12);color:#c49350;}
+  .soop .d.烧脑{background:rgba(212,114,106,0.12);color:var(--red);}
+  .soop .del{margin-left:auto;color:var(--red);border:1px solid rgba(212,114,106,0.2);background:transparent;
+    border-radius:8px;padding:5px 12px;font-size:12px;cursor:pointer;font-family:inherit;}
+  .soop .del:hover{background:rgba(212,114,106,0.06);}
+  .soop .body{padding:6px 16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;}
+  .soop .body .full{grid-column:1 / -1;}
+  .soop label{font-size:12px;color:var(--gold-dark);display:block;margin-bottom:4px;}
+  .soop input,.soop select,.soop textarea{width:100%;padding:9px 12px;
+    border:1px solid rgba(201,169,110,0.15);border-radius:10px;font-size:13px;
+    font-family:inherit;background:var(--bg);color:var(--ink);outline:none;}
+  .soop input:focus,.soop select:focus,.soop textarea:focus{border-color:var(--gold);}
+  .soop textarea{resize:vertical;min-height:62px;line-height:1.5;}
+  .hint{font-size:11px;color:var(--muted);margin-top:4px;}
+  .hint code{background:rgba(201,169,110,0.06);padding:1px 6px;border-radius:5px;color:var(--gold);}
+</style>
+<script src="common.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><img src="icons/gear.svg" class="ico"> 题库管理 <a href="game.html" class="homelink" title="返回游戏"><img src="icons/tab-home.svg" class="ico-sm"></a></h1>
+  </header>
+  <div class="tip">
+    查看 / 编辑 / 新增海龟汤，或导入导出一个 <code>.json</code> 题库文件。点「保存并应用」会把题库写入<b>本机浏览器</b>，
+    下次打开游戏即用新题库（换设备 / 清缓存会丢失，建议同时导出备份）。<br>
+    <span style="color:var(--muted)">汤面 / 汤底支持 <code>&lt;b&gt;重点&lt;/b&gt;</code> 高亮；线索每行一条；facts 仅离线模拟模式用，格式见提示。</span>
+  </div>
+  <div class="toolbar">
+    <button class="primary" id="saveBtn"><img src="icons/save.svg" class="ico"> 保存并应用</button>
+    <button id="addBtn">＋ 新增汤</button>
+    <button id="exportBtn">导出 JSON</button>
+    <label class="imp">导入 JSON<input type="file" id="importFile" accept=".json,application/json" hidden></label>
+    <button class="warn" id="resetBtn">↺ 恢复默认</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div id="editor"></div>
+</div>
+
+<script src="soups.js"></script>
+<script>
+let DEFAULTS = JSON.parse(JSON.stringify(window.SOUPS));
+let data = JSON.parse(JSON.stringify(window.SOUPS));
+
+function esc(s){ return (s==null?'':String(s)).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+
+function parseFacts(txt){
+  const out=[];
+  txt.split('\n').map(l=>l.trim()).filter(Boolean).forEach(line=>{
+    const p=line.split('|').map(x=>x.trim());
+    const kw=p[0].split(/[,，]/).map(k=>k.trim()).filter(Boolean);
+    const ans=p[1]||'无关';
+    const clue=p[2]===''?undefined:Number(p[2]);
+    const note=p[3]||'';
+    out.push({kw, ans, note:note||undefined, clue:isNaN(clue)?undefined:clue});
+  });
+  return out;
+}
+function factsToText(facts){
+  if(!facts||!facts.length) return '';
+  return facts.map(f=>{
+    const kw=(f.kw||[]).join(',');
+    const clue=(f.clue===undefined||f.clue===null)?'':f.clue;
+    const note=f.note||'';
+    return `${kw} | ${f.ans} | ${clue} | ${note}`;
+  }).join('\n');
+}
+function normalizeFacts(f){
+  if(!f) return [];
+  if(Array.isArray(f) && f.length && typeof f[0]==='string') return parseFacts(f.join('\n'));
+  return f;
+}
+function normalize(s){
+  s.clues = Array.isArray(s.clues)? s.clues : [];
+  s.tags  = Array.isArray(s.tags)? s.tags : [];
+  s.type3 = Array.isArray(s.type3)? s.type3 : (s.type3 ? String(s.type3).split(/[,，]/).map(x=>x.trim()).filter(Boolean) : []);
+  s.facts = normalizeFacts(s.facts);
+  s.spoilAfter = Number(s.spoilAfter)||30;
+  return s;
+}
+
+function renderEditor(){
+  const root=$('editor'); root.innerHTML='';
+  data.forEach((s,i)=>{
+    const d=document.createElement('details');
+    d.className='soop';
+    d.open=(i===0);
+    const diffOpts=['入门','进阶','烧脑'].map(x=>`<option ${x===s.diff?'selected':''}>${x}</option>`).join('');
+    d.innerHTML=`
+      <summary>
+        <span class="idx">#${i+1}</span>
+        <span>${esc(s.title)||'(未命名)'}</span>
+        <span class="d ${s.diff}">${s.diff}</span>
+        ${s.type1?`<span class="d" style="background:#e8f5e9;color:#2e7d32">${esc(s.type1)}</span>`:''}
+        ${s.type2?`<span class="d" style="background:#eef2ff;color:#185fa5">${esc(s.type2)}</span>`:''}
+        ${(s.type3||[]).length?`<span class="d" style="background:#fff4e0;color:#b45309">${esc((s.type3||[]).join(','))}</span>`:''}
+        <button class="del" data-i="${i}"><img src="icons/trash.svg" class="ico-sm"> 删除</button>
+      </summary>
+      <div class="body">
+        <div><label>标题</label><input data-i="${i}" data-f="title" value="${esc(s.title)}"></div>
+        <div><label>难度</label><select data-i="${i}" data-f="diff">${diffOpts}</select></div>
+        <div><label>色彩 (type1)</label><select data-i="${i}" data-f="type1">
+          <option value="" ${!s.type1?'selected':''}>—</option>
+          <option value="清汤" ${s.type1==='清汤'?'selected':''}>清汤</option>
+          <option value="红汤" ${s.type1==='红汤'?'selected':''}>红汤</option>
+          <option value="黑汤" ${s.type1==='黑汤'?'selected':''}>黑汤</option>
+        </select></div>
+        <div><label>流派 (type2)</label><select data-i="${i}" data-f="type2">
+          <option value="" ${!s.type2?'selected':''}>—</option>
+          <option value="本格" ${s.type2==='本格'?'selected':''}>本格</option>
+          <option value="变格" ${s.type2==='变格'?'selected':''}>变格</option>
+          <option value="新本格" ${s.type2==='新本格'?'selected':''}>新本格</option>
+        </select></div>
+        <div class="full"><label>题材风格 (type3 · 逗号分隔：灵异,搞笑,胡辣汤,鸳鸯汤)</label><input data-i="${i}" data-f="type3" value="${esc((s.type3||[]).join(','))}"></div>
+        <div class="full"><label>标签（旧 · 逗号分隔）</label><input data-i="${i}" data-f="tags" value="${esc((s.tags||[]).join(','))}"></div>
+        <div class="full"><label>汤面（反常的描述，可含 &lt;b&gt; 高亮）</label><textarea data-i="${i}" data-f="surface">${esc(s.surface)}</textarea></div>
+        <div class="full"><label>汤底 / 真相（可含 &lt;b&gt; 高亮）</label><textarea data-i="${i}" data-f="truth">${esc(s.truth)}</textarea></div>
+        <div class="full"><label>关键线索（每行一条，问到相关方向时逐步解锁）</label><textarea data-i="${i}" data-f="clues">${esc((s.clues||[]).join('\n'))}</textarea></div>
+        <div><label>渐进解锁题数阈值（spoilAfter）</label><input type="number" min="1" data-i="${i}" data-f="spoilAfter" value="${esc(s.spoilAfter)}"></div>
+        <div><label>ID（唯一标识，勿重复）</label><input data-i="${i}" data-f="id" value="${esc(s.id)}"></div>
+        <div class="full"><label>离线模拟关键词 facts（每行：关键词1,关键词2 | 是/不是/无关/是也不是 | 线索下标(可空) | 备注(可空)）</label>
+          <textarea data-i="${i}" data-f="facts">${esc(factsToText(s.facts))}</textarea>
+          <div class="hint">例：<code>打嗝 | 是 | 0 | </code> 表示问到"打嗝"答"是"并触发线索0。留空则离线模式不答。多关键词用逗号分隔。</div>
+        </div>
+      </div>`;
+    root.appendChild(d);
+  });
+  root.querySelectorAll('input,select,textarea').forEach(el=>{
+    el.addEventListener('change',()=>{
+      const i=+el.dataset.i, f=el.dataset.f;
+      const v=el.value;
+      if(f==='tags') data[i].tags=v.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+      else if(f==='type3') data[i].type3=v.split(/[,，]/).map(x=>x.trim()).filter(Boolean);
+      else if(f==='clues') data[i].clues=v.split('\n').map(x=>x.trim()).filter(Boolean);
+      else if(f==='spoilAfter') data[i].spoilAfter=Number(v)||30;
+      else if(f==='facts') data[i].facts=parseFacts(v);
+      else data[i][f]=v;
+    });
+  });
+  root.querySelectorAll('.del').forEach(b=>{
+    b.addEventListener('click',e=>{
+      e.stopPropagation();
+      const i=+b.dataset.i;
+      if(confirm('删除「'+(data[i].title||'未命名')+'」？')){ data.splice(i,1); renderEditor(); }
+    });
+  });
+}
+
+$('saveBtn').onclick=()=>{
+  for(const s of data){
+    if(!s.title||!s.title.trim()){ setStatus('❌ 存在未命名（标题为空）的汤，请补全后再保存。',false); return; }
+    if(!s.surface||!s.surface.trim()){ setStatus('❌ 「'+s.title+'」汤面为空，请补全。',false); return; }
+    if(!s.truth||!s.truth.trim()){ setStatus('❌ 「'+s.title+'」汤底为空，请补全。',false); return; }
+  }
+  data.forEach((s,i)=>{ if(!s.id) s.id='soup-'+(i+1)+'-'+Date.now(); normalize(s); });
+  try{
+    localStorage.setItem('turtle_soup_library', JSON.stringify(data));
+    setStatus('✅ 已保存到本机并应用，正在跳转到游戏…',true);
+    setTimeout(()=>{ location.href='game.html'; }, 700);
+  }catch(e){ setStatus('❌ 保存失败：'+e.message,false); }
+};
+
+$('addBtn').onclick=()=>{
+  data.push({ id:'custom-'+Date.now(), title:'', diff:'入门', tags:[], surface:'', truth:'', clues:[], spoilAfter:30, facts:[] });
+  renderEditor();
+  const all=document.querySelectorAll('details.soop'); if(all.length) all[all.length-1].open=true;
+};
+
+$('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='turtle_soup_library.json';
+  a.click();
+  setStatus('⬇️ 已导出 '+data.length+' 道汤为 JSON 文件。',true);
+};
+
+$('importFile').addEventListener('change',e=>{
+  const file=e.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const parsed=JSON.parse(reader.result);
+      if(!Array.isArray(parsed)) throw new Error('JSON 顶层必须是数组');
+      if(!parsed.length) throw new Error('题库为空');
+      // 合并模式：按 id 去重，导入的覆盖同名 id，其余追加（不覆盖现有）
+      const map=new Map(data.map(s=>[s.id, s]));
+      let added=0, updated=0;
+      parsed.forEach(raw=>{
+        const n=normalize(raw);
+        if(map.has(n.id)){ map.set(n.id, n); updated++; } else { map.set(n.id, n); added++; }
+      });
+      data=Array.from(map.values());
+      renderEditor();
+      setStatus('✅ 已合并导入：新增 '+added+' 道、更新 '+updated+' 道，共 '+data.length+' 道（尚未保存，点「保存并应用」生效）。',true);
+    }catch(err){ setStatus('❌ 导入失败：'+err.message,false); }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+});
+
+$('resetBtn').onclick=()=>{
+  if(confirm('恢复为内置默认题库？这会覆盖当前所有未保存的编辑，并清除本地自定义题库。')){
+    localStorage.removeItem('turtle_soup_library');
+    data=JSON.parse(JSON.stringify(DEFAULTS)).map(normalize);
+    renderEditor();
+    setStatus('↺ 已恢复默认题库。',false);
+  }
+};
+
+function setStatus(t, ok){ const s=$('status'); s.style.color= ok?'var(--green)':'var(--red)'; s.innerHTML=renderIcons(t); }
+
+renderEditor();
+</script>
+</body>
+</html>
