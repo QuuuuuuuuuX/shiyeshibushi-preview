@@ -164,7 +164,7 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
   .a.yes .bubble{ color:var(--green); border-color:rgba(125,187,134,.4); background:rgba(125,187,134,.1); }
   .a.no .bubble{ color:var(--red); border-color:rgba(229,138,128,.4); background:rgba(229,138,128,.1); }
   .a.part .bubble{ color:var(--amber); border-color:rgba(224,168,78,.4); background:rgba(224,168,78,.1); }
-  .a.yes .bubble::before,.a.no .bubble::before,.a.part .bubble::before,.mood::before{
+  .a.yes .bubble::before,.a.no .bubble::before,.a.part .bubble::before{
     content:""; flex:0 0 auto; width:20px; height:20px; background:currentColor;
     -webkit-mask:var(--mark) center/contain no-repeat; mask:var(--mark) center/contain no-repeat;
   }
@@ -177,13 +177,9 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
   }
   .a.thinking .bubble{ color:var(--muted); animation:skeleton-pulse 1.2s var(--ease-in-out) infinite alternate; }
 
-  /* 提问质量：JS 引用的 mood-*.svg 缺失，用现有图标代替 */
-  .mood{ display:flex; color:var(--muted); }
-  .mood img{ display:none; }
-  .mood-insight{ --mark:url(icons/sparkle.svg); color:var(--gold-light); }
-  .mood-clever{ --mark:url(icons/bulb.svg); color:var(--gold-light); }
-  .mood-offtrack{ --mark:url(icons/mood-stuck.svg); }
-  .mood-ridiculous{ --mark:url(icons/face-laugh.svg); }
+  /* 提问质量：好问题用金色，跑偏/离谱用暗色 */
+  .mood{ display:flex; flex:0 0 auto; }
+  .wrap .mood-offtrack img,.wrap .mood-ridiculous img{ filter:var(--ico-dim); }
 
   /* ── 线索（renderClues 的产物）── */
   .clue{ display:flex; gap:var(--space-3); padding:var(--space-2) 0; font-size:var(--text-sm); }
