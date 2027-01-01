@@ -181,9 +181,24 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
   .mood{ display:flex; flex:0 0 auto; }
   .wrap .mood-offtrack img,.wrap .mood-ridiculous img{ filter:var(--ico-dim); }
 
-  /* ── 线索（renderClues 的产物）── */
+  /* ── 线索：默认收起成一行，点开看列表 ── */
+  .clue-card{ padding:0 var(--space-4); }
+  .clue-card summary{
+    display:flex; align-items:center; gap:var(--space-2); min-height:var(--tap);
+    list-style:none; cursor:pointer;
+  }
+  .clue-card summary::-webkit-details-marker{ display:none; }
+  .clue-card summary::after{
+    content:""; flex:0 0 auto; width:7px; height:7px; margin:-4px 3px 0 var(--space-1);
+    border:solid var(--muted); border-width:0 1.5px 1.5px 0; transform:rotate(45deg);
+  }
+  .clue-card[open] summary::after{ margin-top:4px; transform:rotate(-135deg); }
+  .clue-card .count.has{ color:var(--green); }
+  #clueList{ max-height:32vh; max-height:32dvh; overflow-y:auto; border-top:1px solid var(--line); }
+  /* renderClues 的产物 */
   .clue{ display:flex; gap:var(--space-3); padding:var(--space-2) 0; font-size:var(--text-sm); }
   .clue + .clue{ border-top:1px solid var(--line); }
+  .clue .txt{ min-width:0; overflow-wrap:anywhere; }
   .clue .dot{
     display:flex; align-items:center; justify-content:center; flex:0 0 auto;
     width:22px; height:22px; border:1px solid var(--line-strong); border-radius:50%;
@@ -257,16 +272,20 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
   #playArea:has(.log > *){ display:flex!important; flex-direction:column; }
   #playArea:has(.log > *) > *{ flex-shrink:0; }
   #playArea:has(.log > *) .soup-card{ order:-3; max-height:36vh; max-height:36dvh; overflow-y:auto; }
-  #playArea:has(.log > *) .log-card{ order:-2; }
+  #playArea:has(.log > *) .clue-card,#playArea:has(.log > *) .log-card{ order:-2; }
   #playArea:has(.log > *) .tutbar{ order:-1; }
-  #playArea:has(.log > *) .log{ min-height:0; max-height:max(140px,calc(64vh - 268px)); max-height:max(140px,calc(64dvh - 268px)); }
-  #playArea:has(.log > *) .tutbar:not([style*="none"]) ~ .log-card .log{ max-height:140px; }
+  #playArea:has(.log > *) .log{ min-height:0; max-height:max(112px,calc(64vh - 326px)); max-height:max(112px,calc(64dvh - 326px)); }
+  #playArea:has(.log > *) .tutbar:not([style*="none"]) ~ .log-card .log{ max-height:clamp(112px,calc(64vh - 326px),140px); max-height:clamp(112px,calc(64dvh - 326px),140px); }
+  @media(max-height:600px){
+    #playArea:has(.log > *) .soup-card{ max-height:30vh; max-height:30dvh; }
+  }
 
   /* 键盘弹起或横屏：把高度让给问答 */
   @media(max-height:480px){
     header{ position:static; }
     #playArea:has(.log > *) .soup-card{ max-height:22vh; max-height:22dvh; padding-block:var(--space-3); }
     #playArea:has(.log > *) .host-row{ display:none; }
+    #playArea:has(.log > *) .clue-card{ order:-1; }
     #playArea:has(.log > *) .log{ max-height:max(96px,calc(78vh - 216px)); max-height:max(96px,calc(78dvh - 216px)); }
   }
   @media(max-width:340px){
@@ -308,6 +327,11 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
       <div class="meta"><span class="t" id="sTitle"></span><span class="tag" id="sDiff"></span><span class="tag" id="sTags"></span></div>
       <div class="surface" id="sSurface"></div>
     </div>
+
+  <details class="card clue-card" id="clueCard">
+    <summary><h3><img src="icons/unlock.svg" class="ico"> 线索</h3><span class="count" id="clueCount"></span></summary>
+    <div id="clueList"></div>
+  </details>
 
   <div class="card log-card">
     <div class="log-head">
@@ -583,11 +607,16 @@ function enterPlay(){
 
 function renderClues(){
   const c=$('clueList'); c.innerHTML='';
-  SOUPS[cur].clues.forEach((txt,i)=>{
+  const clues=SOUPS[cur].clues||[];
+  const n=clues.filter((_,i)=>discovered.has(i)).length;
+  $('clueCard').hidden=!clues.length;
+  $('clueCount').textContent='已解锁 '+n+' / '+clues.length;
+  $('clueCount').classList.toggle('has',n>0);
+  clues.forEach((txt,i)=>{
     const on=discovered.has(i);
     const d=document.createElement('div');
     d.className='clue '+(on?'on':'off');
-    d.innerHTML='<div class="dot">'+(on?icoTag('check','ico-sm'):'?')+'</div><div class="txt">'+(on?txt:'尚未触发的线索')+'</div>';
+    d.innerHTML='<div class="dot">'+(on?icoTag('check','ico-sm'):'?')+'</div><div class="txt">'+(on?sanitizeHtml(txt):'尚未触发的线索')+'</div>';
     c.appendChild(d);
   });
 }
@@ -627,7 +656,7 @@ function loadSoup(){
   $('sTruth').innerHTML = sanitizeHtml(s.truth);
   $('truthCard').style.display='none';
   $('reviewCard').style.display='none';
-  renderLog(); updateCounter();
+  renderLog(); renderClues(); updateCounter();
 }
 
 function resetGame(){
@@ -642,6 +671,7 @@ function checkReveal(manual){
   if(manual || discovered.size>=SOUPS[cur].clues.length || asked>=SOUPS[cur].spoilAfter){
     revealed=true;
     $('truthCard').style.display='block';
+    renderClues();
     const id=SOUPS[cur].id;
     progress[id]=progress[id]||{};
     progress[id].status='done';
@@ -887,7 +917,7 @@ async function ask(){
     last.pending=false;
     let ans = r.rand ? IRRELEVANT[Math.floor(Math.random()*IRRELEVANT.length)] : r.ans;
     last.ans = ans; last.cls = clsOf(ans); last.note = r.note||null; last.mood = r.mood||null;
-    if(r.clue!==undefined){ discovered.add(r.clue); deadlockCount=0; }
+    if(r.clue!==undefined){ discovered.add(r.clue); deadlockCount=0; renderClues(); }
     else deadlockCount++;
   }catch(e){
     const last = log[log.length-1];
@@ -966,7 +996,7 @@ function tutHtml(step){
     ['欢迎来到「是也不是」！', '这是一道<strong>新手教学关</strong>，教你如何进行关卡：如何<strong>和 AI 互动提问</strong>，以及<strong>海龟汤的基本玩法</strong>——读汤面、用是/不是提问、解锁线索、揭晓汤底。全程约 1 分钟。', '开始'],
     ['第一步：向我提问', '现在轮到你了！在下方输入框里随便问一个问题，比如：<br>「地上的是水吗？」<br>问什么都行，我会用是与不是来回答。', null],
     ['回答的含义', '看到我的回答了吗？<br><strong>是 / 不是</strong>：直接推进推理；<strong>是也不是</strong>：部分正确；<strong>这不重要</strong>：和真相无关，换个角度问。<br>继续提问，试着挖出隐藏的关键事实！', '明白了'],
-    ['线索已解锁', '问得好！命中关键事实时会<strong>自动解锁线索</strong>（右侧线索栏）。线索卡住也没关系，换个角度继续问。<br>觉得够了就随时可以揭晓汤底。', '明白了'],
+    ['线索已解锁', '问得好！命中关键事实时会<strong>自动解锁线索</strong>（汤面下方的「线索」栏，点开可看）。线索卡住也没关系，换个角度继续问。<br>觉得够了就随时可以揭晓汤底。', '明白了'],
     ['最后一步：揭晓汤底', '点击下方<strong>「揭晓汤底」</strong>按钮，看看真相是什么吧。<br>（正式游玩时问够题数也会自动揭晓）', null],
     ['教学完成！', '你已经学会全部玩法了：<br>提问 → 看回答 → 解锁线索 → 揭晓汤底。<br>结算页还可以看<strong>评分（S/A/B/C）和复盘</strong>，给这道汤点<strong>收藏</strong>。<br>接下来，去挑战正式的汤吧！', '完成教学']
   ];
