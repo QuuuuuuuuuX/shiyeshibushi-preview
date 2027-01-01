@@ -4,92 +4,85 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>我的创作 · 是也不是</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.ico" type="image/x-icon">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#161009">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="是也不是">
 <meta name="description" content="海龟汤创作作品库：管理你创作的海龟汤作品。">
 <meta property="og:title" content="我的创作 · 是也不是">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aihgt.site/works.html">
+<link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="tabbar.css">
 <script src="wx_share.js"></script>
 <script src="common.js"></script>
-<script>
-/* SPA 重定向：作品库也可以独立访问，无需重定向 */
-</script>
 <style>
-  :root{
-    --gold:#d0901e; --gold-light:#eabb79; --gold-dim:#936823;
-    --ink:#e6dcd0; --ink-dim:#aea394; --muted:#857867; --muted-dim:#554b3e;
-    --bg:#14100b; --bg-deep:#0f0801; --line:rgba(113,96,74,0.3);
-    --red:#d4726a;
+  /* 我的创作专属样式。token 与通用组件见 theme.css */
+  .ico,.ico-sm{ filter:var(--ico-gold); }
+  .wrap{ max-width:640px; margin:0 auto; padding:calc(env(safe-area-inset-top) + var(--space-1)) var(--space-4) 0; }
+  .back{
+    display:inline-flex; align-items:center; gap:var(--space-2);
+    min-height:var(--tap); margin-left:calc(var(--space-2) * -1); padding:0 var(--space-2);
+    border-radius:var(--radius-full); font-size:var(--text-sm); color:var(--ink-dim); text-decoration:none;
   }
-  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
-  body{
-    font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
-    background:linear-gradient(180deg,#0f0801 0%,#14100b 40%,#191410 100%);
-    color:var(--ink); min-height:100vh;
+  h1{
+    margin-top:var(--space-3);
+    font-family:var(--font-display); font-size:var(--text-2xl); font-weight:700;
+    line-height:var(--leading-tight); letter-spacing:var(--tracking-title);
   }
-  .wrap{max-width:560px;margin:0 auto;padding:20px 16px 90px;}
-  header{display:flex;align-items:center;gap:12px;padding:16px 0 8px;}
-  header h1{font-size:18px;color:var(--gold-light);font-weight:600;}
-  .back{color:var(--muted);text-decoration:none;font-size:14px;}
-  .back:hover{color:var(--gold-light);}
-  .create-tip{
-    margin-top:12px;padding:12px 16px;
-    border-radius:12px;border:1px solid rgba(208,144,30,.3);
-    background:rgba(208,144,30,.06);
-    font-size:12px;color:var(--muted);line-height:1.7;
+  .create-tip{ margin:var(--space-2) 0 var(--space-5); font-size:var(--text-sm); line-height:var(--leading-relaxed); color:var(--muted); }
+  .create-tip a,.empty a{ color:var(--gold-light)!important; text-underline-offset:4px; }
+
+  /* ── 作品 ── */
+  .work-card{ margin-bottom:var(--space-3); }
+  .work-head{ display:flex; align-items:baseline; gap:var(--space-3); }
+  .work-title{
+    flex:1; min-width:0; font-family:var(--font-display); font-size:var(--text-lg); font-weight:700;
+    line-height:1.45; letter-spacing:var(--tracking-title); overflow-wrap:anywhere;
   }
-  .create-tip a{color:var(--gold-light);}
-  .work-card{
-    margin-top:12px;
-    border-radius:14px;border:1px solid var(--line);
-    background:rgba(255,255,255,0.03);
-    padding:14px 16px;
-  }
-  .work-head{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
-  .work-title{flex:1;font-size:15px;font-weight:600;color:var(--ink);}
-  .work-time{font-size:11px;color:var(--muted-dim);}
+  .work-time{ flex:0 0 auto; font-size:var(--text-xs); color:var(--muted); font-variant-numeric:tabular-nums; }
   .work-soup{
-    font-size:13px;color:var(--ink-dim);line-height:1.7;
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
-    margin-bottom:10px;
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden;
+    margin:var(--space-2) 0 var(--space-3);
+    font-family:var(--font-display); line-height:1.85; color:var(--ink-dim); overflow-wrap:anywhere;
   }
-  .work-tags{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
-  .wt{
-    font-size:11px;padding:2px 10px;border-radius:999px;
-    border:1px solid var(--line);color:var(--muted);
+  .work-tags{ display:flex; flex-wrap:wrap; gap:var(--space-2); }
+  .wt img{ filter:var(--ico-dim); }
+  .wt.diff-入门{ color:var(--green); }
+  .wt.diff-进阶{ color:var(--amber); }
+  .wt.diff-烧脑{ color:var(--red); }
+  .work-actions{ display:flex; gap:var(--space-2); margin-top:var(--space-4); }
+  .work-actions .btn{ flex:1 1 auto; gap:6px; padding:0 var(--space-2); font-size:var(--text-sm); letter-spacing:0; white-space:nowrap; }
+  .work-actions .danger{ flex-grow:0; padding-inline:var(--space-3); border-color:transparent; font-weight:400; }
+  .work-actions .danger img{ filter:var(--ico-dim); }
+
+  .empty{ padding:var(--space-9) var(--space-4); text-align:center; color:var(--ink-dim); }
+  .empty .big{ margin-bottom:var(--space-3); }
+  .empty .ico-lg{ width:44px; height:44px; filter:var(--ico-gold); }
+  .empty p[style]{ font-size:var(--text-sm)!important; color:var(--muted); }
+
+  .icp-footer{ padding:var(--space-5) var(--space-4) var(--space-4); text-align:center; font-size:var(--text-xs); color:var(--muted-dim); }
+  .icp-footer a{ display:inline-block; padding:11px var(--space-1); color:inherit; text-decoration:none; }
+
+  @media(hover:hover){
+    .back:hover{ background:var(--bg-hover); }
+    .icp-footer a:hover{ color:var(--gold-light); }
   }
-  .wt.diff-入门{color:#9fe1cb;border-color:rgba(159,225,203,.35);}
-  .wt.diff-进阶{color:#eabb79;border-color:rgba(234,187,121,.35);}
-  .wt.diff-烧脑{color:#f09595;border-color:rgba(240,149,149,.35);}
-  .work-actions{display:flex;gap:8px;}
-  .btn{
-    flex:1;padding:8px 10px;
-    border-radius:9px;border:1px solid var(--line);
-    background:transparent;color:var(--muted);
-    font-size:12px;cursor:pointer;font-family:inherit;
-    text-align:center;text-decoration:none;
-    transition:all .15s ease;
-  }
-  .btn:hover{border-color:var(--gold);color:var(--gold-light);}
-  .btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold-dim));color:#1a1208;border:none;font-weight:600;}
-  .btn.danger{color:var(--red);border-color:rgba(212,114,106,.3);}
-  .btn.danger:hover{color:var(--red);border-color:var(--red);}
-  .empty{
-    text-align:center;padding:50px 0;color:var(--muted-dim);
-  }
-  .empty .big{font-size:40px;margin-bottom:12px;}
-  .empty p{font-size:13px;line-height:1.8;}
 </style>
 </head>
 <body class="has-tabbar">
 <div class="wrap">
   <header>
     <a class="back" href="index.html#/me"><img src="icons/arrow-back.svg" class="ico"> 我的</a>
-    <h1><img src="icons/note.svg" class="ico"> 我的创作</h1>
+    <h1>我的创作</h1>
   </header>
 
   <div class="create-tip">
-    <img src="icons/create-pen.svg" class="ico-sm"> 在 <a href="create.html">创作页</a> 写好汤面、真相并「保存到我的创作」，作品就会出现在这里。<br>
+    在 <a href="create.html">创作页</a> 写好汤面、真相并「保存到我的创作」，作品就会出现在这里。<br>
     想分享给大家？点「发帖」挂到社区，别人就能玩你的汤了。
   </div>
 
@@ -121,18 +114,18 @@ function render(){
     return;
   }
   box.innerHTML = drafts.map(d =>
-    '<div class="work-card">' +
-      '<div class="work-head"><div class="work-title">🐢 ' + esc(d.title || '未命名汤') + '</div><div class="work-time">' + fmtTime(d.updated) + '</div></div>' +
+    '<div class="work-card card">' +
+      '<div class="work-head"><div class="work-title">' + esc(d.title || '未命名汤') + '</div><div class="work-time">' + fmtTime(d.updated) + '</div></div>' +
       '<div class="work-soup">' + esc(d.surface || '') + '</div>' +
       '<div class="work-tags">' +
-        (d.diff ? '<span class="wt diff-' + esc(d.diff) + '">' + esc(d.diff) + '</span>' : '') +
-        (d.type1 ? '<span class="wt">' + esc(d.type1) + '</span>' : '') +
-        '<span class="wt"><img src="icons/bulb.svg" class="ico-sm"> ' + (d.clues ? d.clues.length : 0) + ' 线索</span>' +
+        (d.diff ? '<span class="wt badge diff-' + esc(d.diff) + '">' + esc(d.diff) + '</span>' : '') +
+        (d.type1 ? '<span class="wt badge">' + esc(d.type1) + '</span>' : '') +
+        '<span class="wt badge"><img src="icons/bulb.svg" class="ico-sm"> ' + (d.clues ? d.clues.length : 0) + ' 线索</span>' +
       '</div>' +
       '<div class="work-actions">' +
-        '<button class="btn" onclick="publishWork(\'' + esc(d.id) + '\')"><img src="icons/share-up.svg" class="ico"> 发帖分享</button>' +
-        '<a class="btn" href="create.html?edit=' + encodeURIComponent(d.id) + '"><img src="icons/create-pen.svg" class="ico"> 编辑</a>' +
-        '<button class="btn danger" onclick="delWork(\'' + esc(d.id) + '\')"><img src="icons/trash.svg" class="ico"> 删除</button>' +
+        '<button class="btn btn-ghost" onclick="publishWork(\'' + esc(d.id) + '\')"><img src="icons/share-up.svg" class="ico"> 发帖分享</button>' +
+        '<a class="btn btn-ghost" href="create.html?edit=' + encodeURIComponent(d.id) + '"><img src="icons/create-pen.svg" class="ico"> 编辑</a>' +
+        '<button class="btn danger btn-danger" onclick="delWork(\'' + esc(d.id) + '\')"><img src="icons/trash.svg" class="ico"> 删除</button>' +
       '</div>' +
     '</div>'
   ).join('');
@@ -152,11 +145,5 @@ render();
 </script>
 
 <div class="icp-footer"><a href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备2026042014号</a></div>
-<style>
-.icp-footer{ text-align:center; padding:18px 16px calc(env(safe-area-inset-bottom) + 14px); font-size:11px; color:var(--muted-dim, #6b6352); letter-spacing:.04em; }
-.icp-footer a{ color:inherit; text-decoration:none; }
-.icp-footer a:hover{ color:var(--gold-light, #e8c98a); }
-</style>
-
 </body>
 </html>
