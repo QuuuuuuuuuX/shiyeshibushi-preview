@@ -72,7 +72,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   // 题库/公共数据：网络优先（本地改完题库刷新即生效，不用等版本号）
-  if (/\/(soups\.js|soup_examples\.js|badwords\.json|common\.js|theme\.css|tabbar\.css)$/.test(url.pathname)) {
+  if (/\/(soups\.js|soup_examples\.js|badwords\.json|common\.js|cheat\.js|theme\.css|tabbar\.css)$/.test(url.pathname)) {
     e.respondWith(
       fetch(req)
         .then((res) => {
