@@ -704,7 +704,7 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
         box.innerHTML = posts.slice(0, 20).map(p => {
           let soupHtml = '';
           if(p.soup){
-            soupHtml = '<div class="cp-soup"><div class="st">🐢 ' + escapeHtml(p.soup.title) + '</div>' +
+            soupHtml = '<div class="cp-soup"><div class="st">' + icoTag('avatar-turtle') + ' ' + escapeHtml(p.soup.title) + '</div>' +
               '<div class="ss">' + escapeHtml(p.soup.surface) + '</div></div>' +
               '<div class="cp-actions"><a class="cp-btn play" href="play.html?id=' + escapeHtml(p.id) + '"><img src="icons/play.svg" class="ico-sm"> 玩这道汤</a></div>';
           }
