@@ -288,16 +288,8 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
   .ans-hint{ color:var(--gold-light); background:var(--gold-wash); border-color:var(--gold-line); }
   .ans-irr{ font-family:inherit; font-size:var(--text-sm); font-weight:400; letter-spacing:0; color:var(--ink-dim); border-color:var(--line-strong); }
 
-  /* 提问质量：JS 引用的 mood-*.svg 缺失，用现有图标代替（同 game.html） */
-  .ans-tag + span[title]{
-    display:inline-block; width:18px; height:18px; vertical-align:-4px; background:var(--gold-light);
-    -webkit-mask:var(--mark) center/contain no-repeat; mask:var(--mark) center/contain no-repeat;
-  }
-  .ans-tag + span[title] img{ display:none; }
-  .ans-tag + [title="insight"]{ --mark:url(icons/sparkle.svg); }
-  .ans-tag + [title="clever"]{ --mark:url(icons/bulb.svg); }
-  .ans-tag + [title="offtrack"]{ --mark:url(icons/mood-stuck.svg); background:var(--muted); }
-  .ans-tag + [title="ridiculous"]{ --mark:url(icons/face-laugh.svg); background:var(--muted); }
+  /* 提问质量：跑偏类用弱化色（同 game.html） */
+  .ans-tag + [title="offtrack"] img,.ans-tag + [title="ridiculous"] img{ filter:var(--ico-dim); }
 
   .react-count{ display:inline-block; margin-right:var(--space-2); font-size:var(--text-sm); color:var(--ink-dim); font-variant-numeric:tabular-nums; }
   .react-btns{ gap:0!important; margin:0 -10px calc(var(--space-1) * -1)!important; }
