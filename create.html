@@ -251,7 +251,7 @@ async function generate(){
       body:JSON.stringify({title:$('fTitle').value.trim(),surface,truth,clues,diff:curDiff,type1:curType})
     });
     const j=await r.json();
-    if(j.error){ toast(j.error); return; }
+    if(j.error){ toast(esc(j.error)); return; }
     lastSoup=j;
     $('pSurface').textContent=j.surface;
     $('pProps').innerHTML=(j.propositions||[]).map(p=>{
@@ -262,7 +262,7 @@ async function generate(){
     $('preview').style.display='block';
     $('preview').scrollIntoView({behavior:'smooth'});
   }catch(e){ toast('生成失败：'+e.message); }
-  $('genBtn').style.display=''; $('loading').style.display='none';
+  finally{ $('genBtn').style.display=''; $('loading').style.display='none'; }
 }
 // ── 草稿箱（localStorage）──
 function getDrafts(){
