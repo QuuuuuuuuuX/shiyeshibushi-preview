@@ -1,32 +1,30 @@
 /* ═══ 公共底部导航 TabBar（首页/房间/社区/我的）═══
- * 深色主题 + 金色高亮，与全站设计一致
+ * 颜色走 theme.css token；var() 的后备值供尚未引入 theme.css 的页面使用
  * 用法：页面底部放 <nav class="tabbar">，当前页 tab 加 class="active"
  */
 .tabbar{
   position:fixed; bottom:0; left:0; right:0;
-  z-index:100;
+  z-index:var(--z-tabbar, 100);
   display:flex;
-  background:rgba(12,8,3,0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-top:1px solid rgba(201,169,110,0.16);
-  padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);
+  background:var(--bg-deep, #100b05);
+  border-top:1px solid var(--line, rgba(214,186,142,0.12));
+  padding:4px 8px calc(env(safe-area-inset-bottom) + 4px);
 }
 .tabbar-item{
-  flex:1;
-  display:flex; flex-direction:column; align-items:center; gap:2px;
-  padding:6px 4px;
+  flex:1; min-width:0; min-height:48px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  padding:4px;
   text-decoration:none;
-  color:var(--muted, #857867);
+  color:var(--muted, #9c8f7d);
   font-family:inherit;
   background:none; border:none; cursor:pointer;
-  transition: color var(--duration-instant, 0.15s) ease;
+  transition: color var(--duration-fast, 0.2s) ease;
 }
 .tabbar-item .tab-ico{ font-size:20px; line-height:1.2; }
-.tabbar-item .tab-lbl{ font-size:10px; letter-spacing:0.05em; }
-.tabbar-item:hover{ color:var(--gold-light, #eabb79); }
+.tabbar-item .tab-lbl{ font-size:var(--text-2xs, 11px); line-height:1.4; letter-spacing:0.05em; }
+@media(hover:hover){ .tabbar-item:hover{ color:var(--ink-dim, #bdb1a0); } }
 .tabbar-item.active{ color:var(--gold-light, #eabb79); }
-.tabbar-item.active .tab-ico{ transform:translateY(-1px); }
+.tabbar-item:focus-visible{ outline:2px solid var(--gold-light, #eabb79); outline-offset:-4px; border-radius:12px; }
 .tabbar-item.active .tab-lbl{ font-weight:600; }
 
 /* ═══ 全站 SVG 图标（icons/ 目录，线性白色）═══ */
