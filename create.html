@@ -261,7 +261,7 @@ async function generate(){
     $('pClues').innerHTML='<ol style="padding-left:20px">'+(j.clues||[]).map(c=>'<li>'+esc(c)+'</li>').join('')+'</ol>';
     $('preview').style.display='block';
     $('preview').scrollIntoView({behavior:'smooth'});
-  }catch(e){ toast('生成失败：'+e.message); }
+  }catch(e){ toast('生成失败：'+esc(e.message)); }
   finally{ $('genBtn').style.display=''; $('loading').style.display='none'; }
 }
 // ── 草稿箱（localStorage）──
