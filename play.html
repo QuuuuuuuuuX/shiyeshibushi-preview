@@ -296,7 +296,8 @@ async function submitGuess(){
 $('guessInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); submitGuess(); } });
 
 $('qInput').addEventListener('keydown',e=>{ if(e.key==='Enter') sendQ(); });
-function toast(m){ /* 轻提示 */ }
+// 转发到 common.js 的 toast。用函数表达式：写成声明会被提升并覆盖 window.toast
+window.toast=(show=>function toast(m){ show(m); })(window.toast);
 init();
 </script>
 
