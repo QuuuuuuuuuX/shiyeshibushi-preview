@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#100e0a">
+<meta name="theme-color" content="#161009">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,296 +15,113 @@
 <script>
 window.addEventListener('load',function(){if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}});
 </script>
-<link rel="preconnect" href="https://fonts.loli.net">
-<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
-<link href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="tabbar.css">
 <style>
-  /* ═══════════════════════════════════════════
-     Impeccable Design System — 创作页
-     ═══════════════════════════════════════════ */
+  /* 创作页专属样式。token 与通用组件见 theme.css
+     线索输入框、草稿行由 JS 生成并带内联样式，个别 !important 只为覆盖它们 */
+  .ico,.ico-sm,.ico-em{ filter:var(--ico-gold); }
+  .wrap{ max-width:640px; margin:0 auto; padding:calc(env(safe-area-inset-top) + var(--space-1)) var(--space-4) 0; counter-reset:step; }
 
-  :root{
-    --hue: 75;
-    --gold: #d0901e;
-    --gold-light: #eabb79;
-    --gold-dim: #6f4e1a;
-    --ink: #e6dcd0;
-    --muted: #857867;
-    --muted-dim: #554b3e;
-    --bg-deep: #0f0801;
-    --card: #190f03;
-    --line: rgba(113, 96, 74, 0.3);
-    --line-strong: rgba(116, 95, 67, 0.5);
-
-    --green: #419547;
-
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.35);
-    --shadow-glow: 0 0 20px rgba(208, 144, 30, 0.15);
-
-    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-    --ease-out-quint: cubic-bezier(0.2, 1, 0.4, 1);
-
-    --duration-instant: 100ms;
-    --duration-fast: 220ms;
-    --duration-normal: 350ms;
-
-    --font-display: 'Noto Serif SC', 'LXGW WenKai', serif;
-    --font-body: 'LXGW WenKai', 'PingFang SC', sans-serif;
-
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 20px;
-    --radius-full: 999px;
-  }
-
-  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
-  html{ scroll-behavior: smooth; }
-  body{
-    font-family: var(--font-body);
-    color: var(--ink); min-height:100vh;
-    background:
-      radial-gradient(ellipse at 20% 0%, rgba(101, 131, 163, 0.07) 0%, transparent 50%),
-      linear-gradient(180deg, #070200 0%, #100700 40%, #130c03 100%);
-    -webkit-font-smoothing: antialiased;
-  }
-  .wrap{ max-width:640px; margin:0 auto; padding: calc(env(safe-area-inset-top) + 18px) 20px 44px; }
-
-  .top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; gap:10px; flex-wrap:wrap; }
   .back{
-    color: var(--muted); text-decoration:none;
-    font-size: clamp(12px, 1.5vw, 13px);
-    padding:6px 14px;
-    border:1px solid var(--line);
-    border-radius: var(--radius-full);
-    transition: all var(--duration-instant) var(--ease-out-quart);
-    font-weight:500;
-    white-space:nowrap;
+    display:inline-flex; align-items:center; gap:var(--space-2);
+    min-height:var(--tap); margin-left:calc(var(--space-2) * -1); padding:0 var(--space-2);
+    border-radius:var(--radius-full); font-size:var(--text-sm); color:var(--ink-dim); text-decoration:none;
   }
-  .back:hover{
-    color: var(--gold-light);
-    border-color: var(--gold);
-    background: rgba(208,144,30,.06);
+  .top{ margin-bottom:var(--space-6); }
+  h1{
+    margin-top:var(--space-3);
+    font-family:var(--font-display); font-size:var(--text-2xl); font-weight:700;
+    line-height:var(--leading-tight); letter-spacing:var(--tracking-title);
   }
-  .top h1{ font-family: var(--font-display); font-size: clamp(20px, 2.8vw, 24px); color: var(--gold-light); letter-spacing:0.5px; font-weight:700; margin:0 auto; }
-  .sub{ font-size: clamp(12px, 1.5vw, 13px); color: var(--muted); margin-top:5px; }
+  .sub{ margin-top:var(--space-1); font-size:var(--text-sm); color:var(--muted); }
 
-  /* ── 卡片系统 ── */
-  .card{
-    background: var(--card);
-    border:1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding:22px;
-    margin-bottom:17px;
-    transition:
-      transform var(--duration-fast) var(--ease-out-quart),
-      box-shadow var(--duration-fast) var(--ease-out-quart);
-  }
-  .card:hover{
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-sm);
-  }
-  .card h2{
-    font-family: var(--font-display);
-    font-size: clamp(14px, 1.8vw, 15px);
-    color: var(--gold);
-    margin-bottom:14px;
-    font-weight:600;
+  h2{
+    display:flex; align-items:center; gap:var(--space-2);
+    font-family:var(--font-display); font-size:var(--text-lg); font-weight:700;
+    line-height:1.5; letter-spacing:var(--tracking-title);
   }
 
-  label{
-    display:block;
-    font-size: clamp(11px, 1.4vw, 12px);
-    color: var(--muted);
-    margin:11px 0 7px;
-    font-weight:500;
+  /* ── 步骤：左侧序号与竖线串起四步 ── */
+  .step{ position:relative; padding:0 0 var(--space-7) 44px; counter-increment:step; }
+  .step::before{
+    content:counter(step); position:absolute; left:0; top:0;
+    display:flex; align-items:center; justify-content:center; width:28px; height:28px;
+    border:1px solid var(--gold-line); border-radius:50%;
+    font-size:var(--text-sm); font-weight:600; line-height:1; color:var(--gold-light);
   }
+  .step::after{ content:""; position:absolute; left:14px; top:36px; bottom:8px; width:1px; background:var(--line-strong); }
+  .step:focus-within::before{ border-color:var(--gold); background:var(--gold); color:var(--on-gold); }
+  .step-hint{ margin-bottom:var(--space-3); font-size:var(--text-sm); color:var(--muted); }
+  .step textarea{ font-family:var(--font-display); font-size:1.0625rem; line-height:1.85; }
+  #fTruth{ min-height:148px; }
 
-  input[type=text], textarea{
-    width:100%;
-    background: rgba(16, 7, 0, 0.8);
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-md);
-    color: var(--ink);
-    font-size: clamp(13px, 1.6vw, 14px);
-    padding:12px 14px;
-    outline:none;
-    font-family: inherit;
-    line-height:1.65;
-    transition: all var(--duration-fast) var(--ease-out-quart);
-  }
-  input[type=text]:focus, textarea:focus{
-    border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
-  }
-  input[type=text]::placeholder, textarea::placeholder{ color: var(--muted-dim); }
-  textarea{ resize:vertical; }
+  label,.lb{ display:block; margin-bottom:var(--space-2); font-size:var(--text-sm); color:var(--ink-dim); }
+  .row{ display:flex; flex-wrap:wrap; gap:var(--space-4) var(--space-6); margin-top:var(--space-4); }
+  .chips{ display:flex; flex-wrap:wrap; gap:var(--space-2); }
+  .chip.active{ border-color:var(--gold); background:var(--gold-wash); color:var(--gold-light); font-weight:600; }
 
-  .row{ display:flex; gap:10px; flex-wrap:wrap; }
-  .row label{ flex:1; min-width:120px; }
-
-  /* ── 芯片选择器 ── */
-  .chips{ display:flex; gap:9px; flex-wrap:wrap; }
-  .chip{
-    padding:7px 16px;
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-full);
-    font-size: clamp(12px, 1.5vw, 13px);
-    cursor:pointer;
-    color: var(--muted);
-    background: transparent;
-    font-family: inherit;
-    font-weight:500;
-    transition: all var(--duration-instant) var(--ease-out-quart);
+  .clue-i{
+    display:block; width:100%; min-height:var(--tap); margin-bottom:var(--space-2)!important;
+    padding:var(--space-2) var(--space-4)!important;
+    border:1px solid var(--line-strong)!important; border-radius:var(--radius-md);
+    background:var(--bg-deep)!important; color:var(--ink); outline:none;
+    font-size:var(--text-base)!important; line-height:1.5; -webkit-appearance:none; appearance:none;
   }
-  .chip.active{
-    border-color: var(--gold);
-    color: var(--gold-light);
-    background: rgba(188, 152, 101, 0.12);
-    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.06);
-  }
-  .chip:hover{ border-color: rgba(188, 152, 101, 0.35); }
+  .clue-i::placeholder{ color:var(--muted-dim); opacity:1; }
+  .clue-i:focus{ border-color:var(--gold)!important; box-shadow:0 0 0 3px var(--gold-wash); }
 
-  /* ── 按钮系统 ── */
-  .btn{
-    display:inline-block;
-    border:none;
-    cursor:pointer;
-    font-family: inherit;
-    font-weight:700;
-    background: linear-gradient(135deg, var(--gold), #845a0f);
-    color: var(--bg-deep);
-    font-size: clamp(14px, 1.7vw, 15px);
-    padding:13px 26px;
-    border-radius: var(--radius-md);
-    width:100%;
-    transition: all var(--duration-instant) var(--ease-out-quart);
-    position:relative;
-    overflow:hidden;
-    letter-spacing:0.5px;
+  /* JS 生成的草稿按钮只有 btn-ghost，没有 .btn 基类 */
+  .btn-ghost:not(.btn){
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    min-width:var(--tap-sm); min-height:var(--tap-sm); padding:0 var(--space-3)!important;
+    border:1px solid var(--line-strong); border-radius:var(--radius-md); background:transparent;
+    font-size:var(--text-sm)!important; cursor:pointer;
   }
-  .btn::after{
-    content:'';
-    position:absolute;
-    inset:0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent);
-    opacity:0;
-    transition: opacity var(--duration-fast) var(--ease-out-quart);
+  .add-clue:not(.btn){ border-style:dashed; width:100%; min-height:var(--tap); }
+
+  #genBtn{ width:100%; min-height:52px; }
+  .loading{ display:none; padding:var(--space-4) 0; text-align:center; color:var(--gold-light); animation:skeleton-pulse 1.6s var(--ease-in-out) infinite alternate; }
+
+  /* ── 生成结果 ── */
+  #preview,#draftsCard{ margin-top:var(--space-6); padding:var(--space-5) var(--space-4); }
+  #preview{ display:none; border-color:var(--gold-line); scroll-margin-top:var(--space-4); animation:rise-in var(--duration-slow) var(--ease-out-quint); }
+  .p-label{ display:flex; align-items:center; gap:var(--space-2); margin:var(--space-5) 0 var(--space-2); font-size:var(--text-sm); font-weight:600; color:var(--gold-light); }
+  .p-box{ font-size:var(--text-sm); line-height:1.75; color:var(--ink-dim); overflow-wrap:anywhere; }
+  #pSurface{ font-family:var(--font-display); font-size:1.0625rem; line-height:1.9; color:var(--ink); white-space:pre-line; }
+  #pProps > div{ padding:var(--space-2) 0; border-top:1px solid var(--line); }
+  #pProps [style*="opacity"]{ opacity:1!important; color:var(--muted); }
+  .ans{
+    display:inline-block; margin-right:var(--space-2); padding:0 var(--space-2);
+    border:1px solid; border-radius:var(--radius-sm); font-size:var(--text-xs); font-weight:700;
   }
-  .btn:hover::after{ opacity:1; }
-  .btn:hover{ filter:brightness(1.05); transform: translateY(-2px); box-shadow: var(--shadow-glow); }
-  .btn:active{ transform: scale(0.98); }
-  .btn:disabled{ opacity:.35; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
+  .a-yes{ color:var(--green); background:rgba(125,187,134,.1); }
+  .a-no{ color:var(--red); background:rgba(229,138,128,.1); }
+  .a-part{ color:var(--amber); background:rgba(224,168,78,.1); }
 
-  .btn-ghost{
-    background: transparent;
-    border:1.5px solid var(--line);
-    color: var(--muted);
-    width:auto;
-    font-weight:500;
-    font-size: clamp(12px, 1.5vw, 13px);
-    padding:9px 18px;
-    border-radius: var(--radius-md);
+  .actions{ display:flex; flex-wrap:wrap; gap:var(--space-2); margin-top:var(--space-5); }
+  .actions button{ flex:1 1 120px; min-height:var(--tap)!important; }
+  .hint{ margin-top:var(--space-3); font-size:var(--text-sm); color:var(--muted); }
+
+  /* ── 我的创作 ── */
+  #draftsList{ margin-top:var(--space-2); font-size:var(--text-sm)!important; }
+  #draftsList > div > span:first-child{ overflow-wrap:anywhere; font-size:var(--text-base)!important; }
+  #draftsList > div > span:nth-child(2){ font-size:var(--text-xs)!important; font-variant-numeric:tabular-nums; }
+  #draftsList > span,#draftsList > div:last-child{ font-size:var(--text-sm)!important; }
+  #draftsList [onclick^="deleteDraft"]{ color:var(--danger)!important; border-color:rgba(229,138,128,.38)!important; }
+  #draftsList a{ display:inline-block; padding:9px 0; color:var(--gold-light)!important; }
+
+  .icp-footer{ padding:var(--space-4) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4)); text-align:center; font-size:var(--text-xs); color:var(--muted-dim); }
+  .icp-footer a{ display:inline-block; padding:11px var(--space-1); color:inherit; text-decoration:none; }
+
+  @media(hover:hover){
+    .back:hover{ background:var(--bg-hover); }
+    .icp-footer a:hover{ color:var(--gold-light); }
   }
-  .btn-ghost:hover{
-    color: var(--gold-light);
-    border-color: rgba(188, 152, 101, 0.3);
-    background: rgba(173, 155, 131, 0.04);
-    box-shadow: none !important;
-    transform:none !important;
+  @media(max-width:340px){
+    .step{ padding-left:36px; }
+    .step .chip{ padding-inline:var(--space-3); }
   }
-  .btn-green{
-    background: linear-gradient(135deg, var(--green), #135d1d);
-    color:#fff;
-  }
-  .btn-green:hover{ filter:brightness(1.04); }
-
-  .hint{ font-size: clamp(11px, 1.4vw, 12px); color: var(--muted); margin-top:12px; line-height:1.75; }
-
-  #preview{ display:none; animation: previewIn var(--duration-slow) var(--ease-out-expo); }
-  @keyframes previewIn{
-    0%{ opacity:0; transform: translateY(20px); }
-    100%{ opacity:1; transform: translateY(0); }
-  }
-
-  .p-label{ font-size: clamp(11px, 1.4vw, 12px); color: var(--gold); margin:14px 0 7px; font-weight:600; }
-  .p-box{
-    background: rgba(16, 7, 0, 0.6);
-    border:1px solid var(--line);
-    border-radius: var(--radius-md);
-    padding:14px;
-    font-size: clamp(12px, 1.5vw, 13px);
-    line-height:1.85;
-    color: var(--ink);
-  }
-  .p-box .ans{
-    display:inline-block;
-    padding:2px 8px;
-    border-radius:6px;
-    font-size: clamp(10px, 1.3vw, 11px);
-    margin-right:7px;
-    font-weight:700;
-  }
-  .p-box .a-yes{ background: rgba(88, 144, 90, 0.2); color: var(--green); }
-  .p-box .a-no{ background: rgba(173, 82, 77, 0.2); color: #bd413f; }
-  .p-box .a-part{ background: rgba(188, 143, 77, 0.2); color: #ca8a10; }
-
-  .loading{
-    text-align:center;
-    padding:34px 0;
-    color: var(--muted);
-    font-size: clamp(13px, 1.6vw, 14px);
-    display:none;
-  }
-
-  .actions{ display:flex; gap:11px; margin-top:18px; flex-wrap:wrap; }
-  .actions .btn{ flex:1; min-width:120px; }
-
-
-  .clue-inputs input{ margin-bottom:9px; }
-  .add-clue{ display:block; margin-top:7px; }
-
-  /* ═══════════════════════════════════
-     移动端适配
-     ═══════════════════════════════════ */
-  @media(max-width:520px){
-    .wrap{ padding:14px 14px 34px; }
-    h1{ font-size:21px; }
-    .sub{ font-size:12px; }
-    .back{ font-size:12px; padding:6px 12px; }
-    .card{ padding:17px; border-radius: var(--radius-md); margin-bottom:13px; }
-    .card h2{ font-size:13px; margin-bottom:11px; }
-    label{ font-size:11px; margin:9px 0 6px; }
-    input[type=text], textarea{ font-size:16px!important; padding:11px 12px; } /* 防 iOS 缩放 */
-    textarea{ min-height:70px; }
-    .chip{ font-size:12px; padding:6px 13px; }
-    .btn{ font-size:14px; padding:12px 22px; border-radius: var(--radius-md); }
-    .btn-ghost{ font-size:12px; padding:8px 14px; }
-    .row{ gap:9px; }
-    .actions{ gap:9px; }
-    .actions .btn{ min-width:0; padding:11px 15px; font-size:13px; }
-    .p-box{ font-size:12px; padding:11px; line-height:1.75; }
-    .p-label{ font-size:11px; margin:11px 0 6px; }
-    .hint{ font-size:11px; }
-    .clue-inputs input{ font-size:15px!important; padding:10px 11px; }
-    .add-clue{ font-size:12px; }
-  }
-
-  /* ═══════════════════════════════════
-     无障碍：减少动画
-     ═══════════════════════════════════ */
-  @media(prefers-reduced-motion:reduce){
-    *,*::before,*::after{
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-    html{ scroll-behavior:auto; }
-  }
-
-  :focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
-  :focus:not(:focus-visible){ outline:none; }
 </style>
 
 <meta name="description" content="用 AI 辅助创作海龟汤：写下汤面和真相，AI 自动补全命题与线索，一键发布到社区。">
@@ -316,34 +133,57 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
 <meta property="og:image" content="https://aihgt.site/icon-512.png">
 <script src="wx_share.js"></script>
 <script src="common.js"></script>
-<link rel="stylesheet" href="tabbar.css">
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="back" href="index.html"><img src="icons/arrow-back.svg" class="ico"> 返回首页</a>
+    <a class="back" href="index.html"><img src="icons/arrow-back.svg" class="ico" alt=""> 返回首页</a>
     <div>
       <h1>创作题目</h1>
       <div class="sub">写下汤面和真相，AI 自动补全命题与线索</div>
     </div>
   </div>
 
-  <div class="card">
-    <h2><img src="icons/note.svg" class="ico"> 基本信息</h2>
-    <label>题目名（可选，留空自动生成）</label>
-    <input type="text" id="fTitle" placeholder="例：深夜的电梯" maxlength="30">
+  <div class="step">
+    <h2>汤面</h2>
+    <p class="step-hint">玩家看到的谜面</p>
+    <textarea class="input" id="fSurface" rows="3" aria-label="汤面" placeholder="例：深夜的电梯门开了，里面没有一个人，我却不敢进去……"></textarea>
+  </div>
+
+  <div class="step">
+    <h2>汤底</h2>
+    <p class="step-hint">完整真相，必须是单一版本</p>
+    <textarea class="input" id="fTruth" rows="4" aria-label="汤底" placeholder="例：电梯里其实有个人，他蹲在角落……"></textarea>
+  </div>
+
+  <div class="step">
+    <h2>关键线索</h2>
+    <p class="step-hint">3-5 条，你希望玩家踩到的点</p>
+    <div class="clue-inputs" id="clueInputs">
+      <input type="text" class="clue-i" aria-label="线索 1" placeholder="线索 1：例如 和主角的职业有关">
+      <input type="text" class="clue-i" aria-label="线索 2" placeholder="线索 2：例如 时间线是关键">
+      <input type="text" class="clue-i" aria-label="线索 3" placeholder="线索 3：例如 汤面里有个被忽略的细节">
+    </div>
+    <button class="btn-ghost add-clue" onclick="addClue()"><img src="icons/plus.svg" class="ico-sm" alt=""> 再加一条线索</button>
+  </div>
+
+  <div class="step">
+    <h2>基本信息</h2>
+    <p class="step-hint">给这道题定个名字和口味</p>
+    <label for="fTitle">题目名（可选，留空自动生成）</label>
+    <input class="input" type="text" id="fTitle" placeholder="例：深夜的电梯" maxlength="30">
     <div class="row">
-      <div style="flex:1">
-        <label>难度</label>
-        <div class="chips" id="diffChips">
+      <div>
+        <div class="lb">难度</div>
+        <div class="chips" id="diffChips" role="group" aria-label="难度">
           <button class="chip" data-v="入门">入门</button>
           <button class="chip active" data-v="进阶">进阶</button>
           <button class="chip" data-v="烧脑">烧脑</button>
         </div>
       </div>
-      <div style="flex:1">
-        <label>类型</label>
-        <div class="chips" id="typeChips">
+      <div>
+        <div class="lb">类型</div>
+        <div class="chips" id="typeChips" role="group" aria-label="类型">
           <button class="chip active" data-v="清汤">清汤</button>
           <button class="chip" data-v="红汤">红汤</button>
           <button class="chip" data-v="黑汤">黑汤</button>
@@ -352,40 +192,26 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
     </div>
   </div>
 
-  <div class="card">
-    <h2><img src="icons/book.svg" class="ico"> 汤面（玩家看到的谜面）</h2>
-    <textarea id="fSurface" rows="3" placeholder="例：深夜的电梯门开了，里面没有一个人，我却不敢进去……"></textarea>
-    <h2 style="margin-top:17px"><img src="icons/book.svg" class="ico"> 汤底（完整真相，必须是单一版本）</h2>
-    <textarea id="fTruth" rows="4" placeholder="例：电梯里其实有个人，他蹲在角落……"></textarea>
-    <h2 style="margin-top:17px"><img src="icons/bulb.svg" class="ico"> 关键线索（3-5 条，你希望玩家踩到的点）</h2>
-    <div class="clue-inputs" id="clueInputs">
-      <input type="text" class="clue-i" placeholder="线索 1：例如 和主角的职业有关">
-      <input type="text" class="clue-i" placeholder="线索 2：例如 时间线是关键">
-      <input type="text" class="clue-i" placeholder="线索 3：例如 汤面里有个被忽略的细节">
-    </div>
-    <button class="btn-ghost add-clue" onclick="addClue()">＋ 再加一条线索</button>
-  </div>
-
-  <button class="btn" id="genBtn" onclick="generate()"><img src="icons/sparkle.svg" class="ico"> 生成题目</button>
-  <div class="loading" id="loading">AI 正在拆解你的汤…</div>
+  <button class="btn btn-primary" id="genBtn" onclick="generate()"><img src="icons/sparkle.svg" class="ico" alt=""> 生成题目</button>
+  <div class="loading" id="loading" role="status">AI 正在拆解你的汤…</div>
 
   <div class="card" id="preview">
-    <h2><img src="icons/check.svg" class="ico"> 生成的题目</h2>
-    <div class="p-label"><img src="icons/book.svg" class="ico"> 汤面</div>
+    <h2><img src="icons/check.svg" class="ico" alt=""> 生成的题目</h2>
+    <div class="p-label">汤面</div>
     <div class="p-box" id="pSurface"></div>
-    <div class="p-label"><img src="icons/sparkle.svg" class="ico"> 命题（AI 回答依据）</div>
+    <div class="p-label">命题（AI 回答依据）</div>
     <div class="p-box" id="pProps"></div>
-    <div class="p-label"><img src="icons/bulb.svg" class="ico"> 线索</div>
+    <div class="p-label">线索</div>
     <div class="p-box" id="pClues"></div>
     <div class="actions">
-      <button class="btn btn-green" onclick="saveDraft()"><img src="icons/save.svg" class="ico"> 保存草稿</button>
-      <button class="btn-ghost" onclick="location.reload()"><img src="icons/refresh.svg" class="ico"> 再写一题</button>
+      <button class="btn btn-green btn-primary" onclick="saveDraft()"><img src="icons/save.svg" class="ico" alt=""> 保存草稿</button>
+      <button class="btn-ghost" onclick="location.reload()"><img src="icons/refresh.svg" class="ico" alt=""> 再写一题</button>
     </div>
     <div class="hint">保存后，去「社区」发帖时可以从这里选这篇作品。</div>
   </div>
 
   <div class="card" id="draftsCard">
-    <h2><img src="icons/note.svg" class="ico"> 我的创作</h2>
+    <h2><img src="icons/note.svg" class="ico" alt=""> 我的创作</h2>
     <div id="draftsList" style="font-size:13px;color:var(--muted)">暂无草稿</div>
   </div>
 </div>
@@ -520,15 +346,7 @@ loadDrafts();
 
 </script>
 
-
-
-
 <div class="icp-footer"><a href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备2026042014号</a></div>
-<style>
-.icp-footer{ text-align:center; padding:18px 16px calc(env(safe-area-inset-bottom) + 14px); font-size:11px; color:var(--muted-dim, #6b6352); letter-spacing:.04em; }
-.icp-footer a{ color:inherit; text-decoration:none; }
-.icp-footer a:hover{ color:var(--gold-light, #e8c98a); }
-</style>
 
 </body>
 </html>
