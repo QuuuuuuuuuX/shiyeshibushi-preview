@@ -2,13 +2,13 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>是也不是 · 多人对战</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#100e0a">
+<meta name="theme-color" content="#161009">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,1142 +16,432 @@
 <script>
 window.addEventListener('load',function(){if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}});
 </script>
-<link rel="preconnect" href="https://fonts.loli.net">
-<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
-<link href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="tabbar.css">
 <style>
-  /* ═══════════════════════════════════════════
-     Impeccable Design System — 多人对战页
-     ═══════════════════════════════════════════ */
+  /* 多人房间页专属样式。token 与通用组件见 theme.css
+     房间列表、成员、消息由 JS 拼接并带少量内联样式，个别 !important 只为覆盖它们 */
+  body{ --gutter:var(--space-4); --tabbar-h:calc(57px + env(safe-area-inset-bottom)); }
+  .hidden{ display:none!important; }
+  .ico,.ico-sm,.ico-em{ filter:var(--ico-gold); }
 
-  /* ── Design Tokens (OKLCH) ── */
-  :root{
-    --hue: 75;
-    --gold: #d0901e;
-    --gold-light: #eabb79;
-    --gold-dim: #6f4e1a;
-    --ink: #e6dcd0;
-    --muted: #857867;
-    --muted-dim: #554b3e;
-    --bg-deep: #0f0801;
-    --card: #190f03;
-    --card-hover: #241807;
-    --line: rgba(113, 96, 74, 0.3);
-    --line-strong: rgba(116, 95, 67, 0.5);
+  /* ── 按钮：JS 模板沿用 btn-gold / btn-blue / btn-outline 命名 ── */
+  .btn-gold{ background:var(--gold); color:var(--on-gold); }
+  .btn-gold:active{ background:#bd8118; }
+  .btn-gold img{ filter:var(--ico-dark); }
+  .btn-blue{ border-color:var(--gold); background:var(--gold-wash); color:var(--gold-light); }
+  .btn-outline{ border-color:var(--line-strong); color:var(--ink-dim); }
+  .btn-outline:active,.btn-blue:active{ background:var(--bg-hover); }
+  .btn-sm{ min-height:var(--tap-sm); padding:var(--space-1) var(--space-4); font-size:var(--text-sm); }
+  .btn.danger{ border-color:rgba(229,138,128,.38); color:var(--danger); }
 
-    /* 语义色 */
-    --green: #419547;
-    --red: #bd413f;
-    --amber: #ca8a10;
-    --blue: #3991b7;
-    --purple: #7a6cbc;
-    --teal: #008a75;
-    --teal-d: #007460;
-
-    /* 阴影系统 */
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.35);
-    --shadow-lg: 0 8px 36px rgba(0, 0, 0, 0.45);
-    --shadow-glow: 0 0 20px rgba(208, 144, 30, 0.15);
-
-    /* 缓动曲线 */
-    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-    --ease-out-quint: cubic-bezier(0.2, 1, 0.4, 1);
-    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-
-    /* 时序 */
-    --duration-instant: 100ms;
-    --duration-fast: 220ms;
-    --duration-normal: 350ms;
-    --duration-slow: 500ms;
-
-    /* 字体 */
-    --font-display: 'Noto Serif SC', 'LXGW WenKai', serif;
-    --font-body: 'LXGW WenKai', 'PingFang SC', sans-serif;
-
-    /* 圆角 */
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 20px;
-    --radius-full: 999px;
+  /* ── 入口：创建 / 加入 / 公开房间 ── */
+  .back-link{
+    display:inline-flex; align-items:center; gap:var(--space-2);
+    min-height:var(--tap); margin:calc(env(safe-area-inset-top) + var(--space-1)) var(--space-1) 0;
+    padding:0 var(--space-3); border-radius:var(--radius-full);
+    font-size:var(--text-sm); color:var(--ink-dim); text-decoration:none;
   }
-
-  /* ── 全局重置 ── */
-  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
-  html{ scroll-behavior: smooth; }
-  body{
-    background:
-      radial-gradient(ellipse at 30% 0%, rgba(101, 131, 163, 0.08) 0%, transparent 50%),
-      linear-gradient(180deg, #070200 0%, #100700 40%, #130c03 100%);
-    color: var(--ink);
-    font-family: var(--font-body);
-    line-height:1.6;
-    min-height:100vh;
-    -webkit-font-smoothing: antialiased;
-  }
-  a{ color:var(--gold); text-decoration:none; transition: opacity var(--duration-instant) var(--ease-out-quart); }
-  a:hover{ opacity:0.85; }
-
-  /* ═══════════════════════════════════
-     Landing 页面
-     ═══════════════════════════════════ */
   .landing{
-    max-width:480px;
-    margin:0 auto;
-    padding:60px 24px;
-    text-align:center;
+    display:grid; grid-template-columns:minmax(0,1fr); gap:var(--space-4);
+    max-width:520px; margin:0 auto; padding:var(--space-3) var(--gutter) var(--space-4);
   }
-  .landing h1{
-    font-family: var(--font-display);
-    font-size: clamp(24px, 3vw, 28px);
-    color: var(--gold-light);
-    margin-bottom:8px;
-    font-weight:700;
-    letter-spacing:0.5px;
+  h1{
+    font-family:var(--font-display); font-size:var(--text-2xl); font-weight:700;
+    line-height:var(--leading-tight); letter-spacing:var(--tracking-title); text-wrap:balance;
   }
-  .landing .sub{
-    color: var(--muted);
-    font-size: clamp(13px, 1.6vw, 14px);
-    margin-bottom:40px;
+  .landing .sub{ margin:calc(var(--space-2) * -1) 0 var(--space-2); font-size:var(--text-sm); color:var(--muted); }
+  .card{ min-width:0; padding:var(--space-5) var(--space-4); }
+  .card h2,.guess-modal h2{
+    display:flex; align-items:center; gap:var(--space-2); margin-bottom:var(--space-4);
+    font-family:var(--font-display); font-size:var(--text-lg); font-weight:700; letter-spacing:var(--tracking-title);
   }
+  .landing .input{ margin-bottom:var(--space-3); }
+  #joinCode{ text-align:center; text-transform:uppercase; font-size:1.25rem; letter-spacing:.2em; font-variant-numeric:tabular-nums; }
 
-  /* ── 卡片系统 ── */
-  .card{
-    background: var(--card);
-    border-radius: var(--radius-lg);
-    padding:28px;
-    margin-bottom:16px;
-    border:1px solid var(--line);
-    box-shadow: var(--shadow-sm);
-    transition:
-      transform var(--duration-fast) var(--ease-out-quart),
-      box-shadow var(--duration-fast) var(--ease-out-quart),
-      border-color var(--duration-fast) var(--ease-out-quart);
+  .create-options{ display:grid; gap:var(--space-2); margin-bottom:var(--space-3); }
+  .opt{
+    display:flex; align-items:center; gap:var(--space-2);
+    min-height:48px; padding:var(--space-1) var(--space-3);
+    border:1px solid var(--line-strong); border-radius:var(--radius-md);
+    font-size:var(--text-sm); cursor:pointer; white-space:nowrap;
+    transition:border-color var(--duration-fast) var(--ease-out-quart),background-color var(--duration-fast) var(--ease-out-quart);
   }
-  .card:hover{
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-    border-color: var(--line-strong);
-  }
-  .card h2{
-    font-family: var(--font-display);
-    font-size: clamp(15px, 1.8vw, 16px);
-    color: var(--gold);
-    margin-bottom:16px;
-    font-weight:600;
-  }
+  .opt input{ flex:0 0 auto; width:18px; height:18px; accent-color:var(--gold); }
+  .opt-desc{ min-width:0; margin-left:auto; font-size:var(--text-xs); color:var(--muted); white-space:normal; text-align:right; }
+  .opt:has(input:checked){ border-color:var(--gold); background:var(--gold-wash); }
+  .opt:has(input:focus-visible){ outline:2px solid var(--gold-light); outline-offset:2px; }
 
-  .card input{
-    width:100%;
-    background: var(--bg-deep);
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding:13px 16px;
-    color: var(--ink);
-    font-size: clamp(14px, 1.6vw, 15px);
-    margin-bottom:12px;
-    outline:none;
-    font-family: inherit;
-    transition: all var(--duration-fast) var(--ease-out-quart);
-  }
-  .card input:focus{
-    border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
-  }
-  .card input::placeholder{ color: var(--muted-dim); }
+  #rejoinCard{ border-color:var(--gold-line); background:var(--gold-wash); }
+  #rejoinCard h2{ margin-bottom:var(--space-1); }
+  .rejoin-tip{ font-size:var(--text-sm); color:var(--ink-dim); }
+  .rejoin-code{ margin:var(--space-2) 0 var(--space-4); font-size:var(--text-sm); color:var(--muted); }
+  #rejoinRoomCode{ margin-left:var(--space-1); font-size:var(--text-lg); letter-spacing:var(--tracking-wide); color:var(--gold-light); }
+  #rejoinClearBtn{ margin-top:var(--space-2); }
 
-  /* ── 按钮系统 ── */
-  .btn{
-    display:inline-block;
-    padding:13px 32px;
-    border:none;
-    border-radius: var(--radius-md);
-    font-size: clamp(14px, 1.6vw, 15px);
-    cursor:pointer;
-    font-weight:600;
-    font-family: inherit;
-    letter-spacing:0.3px;
-    transition: all var(--duration-instant) var(--ease-out-quart);
-    position:relative;
-    overflow:hidden;
-  }
-  .btn::after{
-    content:'';
-    position:absolute;
-    inset:0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent);
-    opacity:0;
-    transition: opacity var(--duration-fast) var(--ease-out-quart);
-  }
-  .btn:hover::after{ opacity:1; }
-  .btn:active{ transform: scale(0.98); }
+  #lobbyCount{ font-family:var(--font-body); font-size:var(--text-sm); font-weight:400; letter-spacing:0; color:var(--muted); }
+  #lobbyCard h2{ margin-bottom:var(--space-2); }
+  .lobby-room{ display:flex; align-items:center; gap:var(--space-3); padding:var(--space-3) 0; }
+  .lobby-room + .lobby-room{ border-top:1px solid var(--line); }
+  .lobby-room:last-child{ padding-bottom:0; }
+  .lr-info{ flex:1; min-width:0; }
+  .lr-title{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
+  .lr-meta{ font-size:var(--text-xs); color:var(--muted); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .lr-meta .waiting{ color:var(--green); }
+  .lr-meta .playing{ color:var(--amber); }
+  .lobby-room .btn{ flex:0 0 auto; }
+  .lobby-room .btn-gold{ border-color:var(--gold); background:var(--gold-wash); color:var(--gold-light); }
 
-  .btn-gold{
-    background: var(--gold);
-    color: var(--bg-deep);
-    box-shadow: 0 2px 12px rgba(208, 144, 30, 0.2);
+  /* ── 等待室 ── */
+  .lobby{ max-width:560px; margin:0 auto; padding:calc(env(safe-area-inset-top) + var(--space-6)) var(--gutter) var(--space-4); }
+  .lobby h1{ font-size:var(--text-xl); text-align:center; }
+  .room-display{
+    margin:var(--space-4) 0 var(--space-5); padding:var(--space-5) var(--space-4);
+    border:1px solid var(--gold-line); border-radius:var(--radius-lg); background:var(--bg-card); text-align:center;
   }
-  .btn-gold:hover{
-    background: var(--gold-light);
-    box-shadow: 0 4px 20px rgba(208, 144, 30, 0.3);
-    transform: translateY(-1px);
+  .room-label{ font-size:var(--text-sm); color:var(--muted); }
+  .room-display .code{
+    margin:var(--space-1) 0 var(--space-3); padding-left:.14em; /* 抵消末字字距，保持视觉居中 */
+    font-size:clamp(2rem,11vw,3rem); font-weight:700; line-height:1.3; letter-spacing:.14em;
+    font-variant-numeric:tabular-nums; color:var(--gold-light); white-space:nowrap;
   }
+  .room-display .hint{ margin-top:var(--space-3); font-size:var(--text-sm); color:var(--muted); text-wrap:balance; }
+  .room-display .hint b{ color:var(--ink-dim); }
 
-  .btn-blue{
-    background: var(--blue);
-    color: var(--bg-deep);
-    box-shadow: 0 2px 12px rgba(57, 145, 183, 0.2);
+  .players-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(84px,1fr)); gap:var(--space-4) var(--space-2); }
+  .p-card{ min-width:0; text-align:center; }
+  .p-card .avatar{
+    display:flex; align-items:center; justify-content:center;
+    width:56px; height:56px; margin:0 auto var(--space-2);
+    border:1px solid var(--line-strong); border-radius:50%; background:var(--bg-card); font-size:32px; line-height:1;
   }
-  .btn-blue:hover{
-    opacity:0.92;
-    transform: translateY(-1px);
-  }
+  .p-card .name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-sm); }
+  .p-card .role{ font-size:var(--text-xs); color:var(--muted); }
 
-  .btn-outline{
-    background: transparent;
-    border:1.5px solid var(--line);
-    color: var(--ink);
+  .set-title{ margin:var(--space-6) 0 var(--space-2); font-size:var(--text-base); font-weight:600; letter-spacing:var(--tracking-title); }
+  .set-title span{ font-size:var(--text-sm); font-weight:400; letter-spacing:0; color:var(--muted); }
+  .set-hint{ margin-top:var(--space-2); font-size:var(--text-sm); color:var(--muted); }
+  .filter-row{ display:flex; flex-wrap:wrap; gap:var(--space-2); }
+  .filter-row button{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    min-height:var(--tap-sm); padding:var(--space-1) 14px;
+    border:1px solid var(--line-strong); border-radius:var(--radius-full);
+    background:transparent; color:var(--ink-dim); font-size:var(--text-sm); cursor:pointer;
+    transition:background-color var(--duration-fast) var(--ease-out-quart),border-color var(--duration-fast) var(--ease-out-quart);
   }
-  .btn-outline:hover{
-    border-color: var(--gold);
-    color: var(--gold-light);
-    background: rgba(181, 154, 117, 0.06);
+  .filter-row button img{ filter:var(--ico-dim); }
+  .filter-row button.active{ border-color:var(--gold); background:var(--gold-wash); color:var(--gold-light); font-weight:600; }
+  .filter-row button.active img{ filter:var(--ico-gold); }
+  #modeFilters button{ flex:1; min-height:var(--tap); border-radius:var(--radius-md); }
+
+  .soup-list{
+    display:grid; grid-template-columns:repeat(auto-fill,minmax(132px,1fr)); gap:var(--space-2);
+    max-height:280px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+    padding:var(--space-2); border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--bg-deep);
   }
+  .soup-list > div:not(.soup-chip){ grid-column:1/-1; font-size:var(--text-sm)!important; }
+  .soup-tip{ padding:var(--space-3); color:var(--muted); }
+  .soup-chip{
+    min-width:0; min-height:56px; padding:var(--space-2) var(--space-3);
+    border:1px solid var(--line); border-radius:var(--radius-md); background:var(--bg-card); cursor:pointer; text-align:left;
+  }
+  .soup-chip.selected{ border-color:var(--gold); background:var(--bg-hover); box-shadow:inset 0 0 0 1px var(--gold); }
+  .chip-title{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-sm); font-weight:600; }
+  .soup-chip.selected .chip-title{ color:var(--gold-light); }
+  .chip-title + div{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-xs)!important; }
 
-  .btn:disabled{ opacity:.35; cursor:not-allowed; transform:none !important; box-shadow:none !important; }
-  .btn-sm{ padding:7px 16px; font-size: clamp(12px, 1.4vw, 13px); border-radius: var(--radius-sm); }
+  /* 设置项较长：开始按钮吸在 TabBar 上方，始终可见 */
+  #startBtn{
+    position:sticky; bottom:calc(var(--tabbar-h) + var(--space-2)); z-index:5;
+    margin-top:var(--space-5); box-shadow:0 0 0 var(--space-2) var(--bg);
+  }
+  #startBtn:disabled{ opacity:1; background:var(--bg-hover); color:var(--muted); }
+  #leaveLobbyBtn{ margin-top:var(--space-5); }
 
-  /* ═══════════════════════════════════
-     Game 布局
-     ═══════════════════════════════════ */
-  .game-wrap{ display:flex; min-height:100vh; position:relative; }
+  /* ── 对局：状态条 / 汤面 / 问答 / 输入，整屏不滚动，只有问答区滚 ── */
+  .game-wrap{
+    position:relative; display:flex; overflow:hidden;
+    height:calc(100vh - 72px); height:calc(100dvh - 72px - env(safe-area-inset-bottom));
+  }
+  /* 对局中收起 TabBar 与页脚，把高度让给问答，也避免误触离场 */
+  @supports selector(:has(*)){
+    body:has(#game:not(.hidden)){ padding-bottom:0; }
+    body:has(#game:not(.hidden)) :is(.tabbar,.icp-footer){ display:none; }
+    .game-wrap{ height:100vh; height:100dvh; }
+  }
 
   .sidebar{
-    width:240px;
-    background: var(--card);
-    border-right:1px solid var(--line);
-    padding:16px;
-    flex-shrink:0;
-    display:flex;
-    flex-direction:column;
-    gap:14px;
-    z-index:50;
-    transition: transform var(--duration-slow) var(--ease-out-expo);
+    display:flex; flex-direction:column; flex:0 0 240px; gap:var(--space-5); overflow-y:auto;
+    padding:calc(env(safe-area-inset-top) + var(--space-4)) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4));
+    border-right:1px solid var(--line); background:var(--bg-card);
   }
+  .sidebar h3{ margin-bottom:var(--space-1); font-size:var(--text-sm); font-weight:400; color:var(--muted); }
+  #gameCode{ font-size:var(--text-xl); font-weight:700; line-height:1.3; letter-spacing:var(--tracking-wide); font-variant-numeric:tabular-nums; color:var(--gold-light); }
+  #leaveGameBtn{ flex:0 0 auto; margin-top:auto; }
   .sidebar-toggle{
-    display:none;
-    position:fixed;
-    top:12px;
-    right:12px;
-    z-index:60;
-    width:38px;
-    height:38px;
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-sm);
-    background: var(--card);
-    color: var(--ink);
-    font-size:18px;
-    cursor:pointer;
-    align-items:center;
-    justify-content:center;
-    transition: all var(--duration-instant) var(--ease-out-quart);
+    display:none; align-items:center; justify-content:center;
+    position:absolute; top:calc(env(safe-area-inset-top) + 6px); right:var(--space-2); z-index:60;
+    width:var(--tap); height:var(--tap); border:0; border-radius:var(--radius-full); background:none; cursor:pointer;
   }
-  .sidebar-toggle:hover{
-    border-color: var(--gold);
-    color: var(--gold-light);
-  }
-  .sidebar-overlay{
-    display:none;
-    position:fixed;
-    inset:0;
-    background: rgba(0, 0, 0, 0.5);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-    z-index:40;
-  }
-  .main-area{ flex:1; display:flex; flex-direction:column; min-width:0; }
+  .sidebar-toggle img{ width:22px; height:22px; filter:var(--ico-gold); }
+  .sidebar-overlay{ display:none; position:fixed; inset:0; z-index:40; background:var(--scrim); }
 
-  .topbar{
-    display:flex;
-    align-items:center;
-    gap:8px;
-    padding:11px 16px;
-    border-bottom:1px solid var(--line);
-    background: rgba(25, 15, 3, 0.95);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    min-height:46px;
-  }
-  .topbar .room-code{
-    font-family: var(--font-display);
-    font-size: clamp(15px, 1.8vw, 16px);
-    font-weight:700;
-    color: var(--gold);
-    letter-spacing:2px;
-  }
-  .topbar .badge{
-    font-size: clamp(10px, 1.2vw, 11px);
-    color: var(--muted);
-    padding:4px 10px;
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-full);
-    background: transparent;
-  }
-  .topbar .spacer{ flex:1; }
-
-  /* ── 聊天区域 ── */
-  .chat-area{
-    flex:1;
-    overflow-y:auto;
-    padding:16px;
-    display:flex;
-    flex-direction:column;
-    gap:12px;
-    margin:10px 12px;
-    background: rgba(170, 156, 138, 0.04);
-    border:1px solid var(--line);
-    border-radius: var(--radius-lg);
-    min-height:200px;
-    scroll-behavior: smooth;
-  }
-
-  .input-bar{
-    padding:14px 24px;
-    border-top:1px solid var(--line);
-    background: rgba(25, 15, 3, 0.95);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    display:flex;
-    flex-direction:column;
-    gap:8px;
-  }
-  .input-bar .turn-info{
-    font-size: clamp(12px, 1.5vw, 13px);
-    color: var(--muted);
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-  }
-  .input-row{ display:flex; gap:10px; align-items:center; }
-  .input-row input{
-    flex:1;
-    background: var(--bg-deep);
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding:11px 14px;
-    color: var(--ink);
-    font-size: clamp(14px, 1.6vw, 15px);
-    outline:none;
-    min-width:0;
-    font-family:inherit;
-    transition: all var(--duration-fast) var(--ease-out-quart);
-  }
-  .input-row input:focus{
-    border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
-  }
-  .input-row input:disabled{ opacity:.35; }
-  .input-row input::placeholder{ color: var(--muted-dim); }
-
-  .action-row{ display:flex; gap:8px; }
-  .action-row .btn{ flex:1; }
-  .action-row .danger{
-    border-color: rgba(173, 82, 77, 0.3) !important;
-    color: var(--red) !important;
-  }
-  .action-row .danger:hover{
-    background: rgba(155, 95, 90, 0.1) !important;
-  }
-
-  /* ── 玩家列表 ── */
+  /* 成员：JS 只输出圆点，这里按序号补上与等待室一致的头像 */
   .player-item{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    padding:9px 12px;
-    border-radius: var(--radius-sm);
-    font-size: clamp(13px, 1.6vw, 14px);
-    transition: all var(--duration-instant) var(--ease-out-quart);
-  }
-  .player-item.active{
-    background: rgba(188, 152, 101, 0.1);
-    border:1.5px solid rgba(195, 149, 83, 0.3);
-    animation: playerPulse 2s ease-in-out infinite;
-  }
-  @keyframes playerPulse{
-    0%,100%{ box-shadow: 0 0 0 0 rgba(208, 144, 30, 0.0); }
-    50%{ box-shadow: 0 0 0 4px rgba(208, 144, 30, 0.0); }
+    display:flex; align-items:center; gap:var(--space-2);
+    min-height:48px; margin:0 calc(var(--space-2) * -1); padding:var(--space-1) var(--space-2);
+    border-radius:var(--radius-md); font-size:var(--text-sm); white-space:nowrap;
   }
   .player-item .dot{
-    width:9px;
-    height:9px;
-    border-radius:50%;
-    background: var(--green);
-    box-shadow: 0 0 6px rgba(65, 149, 71, 0.4);
-    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+    width:34px; height:34px; border:1px solid var(--line-strong); border-radius:50%;
+    background:var(--bg-hover)!important; color:var(--gold-light);
   }
-  .player-item .turn-tag{
-    margin-left:auto;
-    font-size: clamp(10px, 1.2vw, 11px);
-    color: var(--gold);
-    font-weight:600;
+  .player-item .dot::before{
+    content:""; width:22px; height:22px; background:currentColor;
+    -webkit-mask:var(--av) center/contain no-repeat; mask:var(--av) center/contain no-repeat;
   }
-  .player-item .host-tag{
-    font-size: clamp(10px, 1.2vw, 11px);
-    color: var(--blue);
-    font-weight:500;
-  }
-  .player-item.left{ opacity:0.42; }
-  .sidebar h3{
-    font-size: clamp(11px, 1.3vw, 12px);
-    color: var(--muted);
-    text-transform:uppercase;
-    letter-spacing:1.5px;
-    margin-bottom:10px;
-    font-weight:600;
-  }
+  .player-item:nth-child(8n+1){ --av:url(icons/avatar-fox.svg); }
+  .player-item:nth-child(8n+2){ --av:url(icons/avatar-cat.svg); }
+  .player-item:nth-child(8n+3){ --av:url(icons/avatar-panda.svg); }
+  .player-item:nth-child(8n+4){ --av:url(icons/avatar-owl.svg); }
+  .player-item:nth-child(8n+5){ --av:url(icons/avatar-frog.svg); }
+  .player-item:nth-child(8n+6){ --av:url(icons/avatar-tiger.svg); }
+  .player-item:nth-child(8n+7){ --av:url(icons/avatar-rabbit.svg); }
+  .player-item:nth-child(8n){ --av:url(icons/avatar-penguin.svg); }
+  .player-item .dot + span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .player-item .dot + span + span{ order:3; font-size:var(--text-xs)!important; font-variant-numeric:tabular-nums; }
+  .host-tag,.turn-tag{ font-size:var(--text-xs); color:var(--muted); }
+  .turn-tag{ color:var(--gold-light); font-weight:600; }
+  .player-item.active{ background:var(--gold-wash); }
+  .player-item.active .dot{ border-color:var(--gold); }
+  .player-item.left .dot{ color:var(--muted-dim); }
+  .player-item.left .dot + span{ color:var(--muted)!important; }
+  .player-item.left .turn-tag{ background:none!important; color:var(--muted)!important; font-weight:400; }
 
-  /* ── 聊天气泡 ── */
-  .msg{
-    max-width:80%;
-    padding:12px 16px;
-    border-radius: var(--radius-md);
-    font-size: clamp(13px, 1.6vw, 14px);
-    line-height:1.55;
-    animation: msgIn var(--duration-normal) var(--ease-out-quint) both;
-  }
-  .msg:nth-child(even){ animation-delay: 40ms; }
-
-  .msg-q{
-    align-self:flex-end;
-    background: var(--teal-d);
-    color:#fff;
-    border-bottom-right-radius:4px;
-    font-weight:500;
-  }
-  .msg-a{
-    align-self:flex-start;
-    background: var(--card-hover);
-    color: var(--ink);
-    border:1px solid var(--line);
-    border-bottom-left-radius:4px;
-  }
-  .msg-sys{
-    align-self:center;
-    background: transparent;
-    color: var(--muted);
-    font-size: clamp(11px, 1.4vw, 12px);
-    text-align:center;
-    padding:6px 20px;
-  }
-  .msg-guess{
-    align-self:center;
-    background: rgba(164, 89, 83, 0.12);
-    border:1.5px solid rgba(173, 82, 77, 0.25);
-    border-radius: var(--radius-md);
-    padding:10px 18px;
-    font-size: clamp(12px, 1.5vw, 13px);
-    animation: guessPop var(--duration-normal) var(--ease-out-quart);
-  }
-  @keyframes guessPop{
-    0%{ opacity:0; transform: scale(0.9); }
-    60%{ transform: scale(1.03); }
-    100%{ opacity:1; transform: scale(1); }
-  }
-
-  .msg .who{
-    font-size: clamp(10px, 1.2vw, 11px);
-    opacity:0.65;
-    margin-bottom:3px;
-  }
-  .msg .ans-tag{
-    display:inline-block;
-    padding:2px 8px;
-    border-radius:5px;
-    font-size: clamp(10px, 1.2vw, 11px);
-    font-weight:700;
-    margin-left:8px;
-  }
-  .ans-yes{ background: rgba(88, 144, 90, 0.2); color: var(--green); }
-  .ans-no{ background: rgba(173, 82, 77, 0.2); color: var(--red); }
-  .ans-irr{ background: rgba(102, 81, 53, 0.2); color: var(--muted); }
-  .ans-part{ background: rgba(188, 143, 77, 0.2); color: var(--amber); }
-  .ans-hint{ background: rgba(195, 149, 83, 0.2); color: var(--gold); }
-
-  @keyframes msgIn{
-    0%{ opacity:0; transform: translateY(10px) scale(0.97); }
-    100%{ opacity:1; transform: translateY(0) scale(1); }
-  }
-
-  /* ═══════════════════════════════════
-     Lobby 大厅
-     ═══════════════════════════════════ */
-  .lobby{
-    max-width:560px;
-    margin:0 auto;
-    padding:40px 24px;
-  }
-  /* ── 公开/私密创建选项 ── */
-  .create-options{ margin:10px 0 6px; display:flex; flex-direction:column; gap:8px; }
-  .opt{
-    display:flex; align-items:center; gap:8px;
-    padding:8px 10px;
-    border:1px solid var(--line);
-    border-radius:10px;
-    cursor:pointer;
-    font-size:13px; color:var(--ink);
-    transition: border-color var(--duration-instant) ease;
-  }
-  .opt:hover{ border-color:var(--gold); }
-  .opt input{ accent-color:var(--gold); }
-  .opt-desc{ font-size:11px; color:var(--muted); margin-left:auto; }
-  #roomPwdRow input, #joinPwdRow input{
-    width:100%; margin:8px 0 4px;
-  }
-  /* ── 公开房间列表 ── */
-  .lobby-room{
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    padding:10px 12px;
-    border:1px solid var(--line);
-    border-radius:12px;
-    background:rgba(255,255,255,0.03);
-  }
-  .lr-info{ min-width:0; }
-  .lr-title{ font-size:13px; font-weight:600; color:var(--ink); }
-  .lr-meta{ font-size:11px; color:var(--muted); margin-top:2px; }
-  .lr-meta .waiting{ color:var(--green, #6bae6b); }
-  .lr-meta .playing{ color:var(--gold-light); }
-  .btn-gold.btn-sm{ padding:6px 14px; font-size:12px; }
-  .lobby h1{
-    text-align:center;
-    color: var(--gold);
-    font-family: var(--font-display);
-    font-size: clamp(20px, 2.5vw, 22px);
-    margin-bottom:8px;
-    font-weight:700;
-  }
-
-  .lobby .room-display{
-    text-align:center;
-    margin:20px 0;
-    background: var(--card);
-    border:2px solid var(--gold);
-    border-radius: var(--radius-xl);
-    padding:28px 20px;
-    box-shadow: var(--shadow-glow);
-    position:relative;
-    overflow:hidden;
-  }
-  .lobby .room-display::before{
-    content:'';
-    position:absolute;
-    top:0; left:0; right:0;
-    height:2px;
-    background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
-  }
-  .lobby .room-display .room-label{
-    font-size: clamp(12px, 1.4vw, 13px);
-    color: var(--muted);
-    letter-spacing:2.5px;
-    margin-bottom:4px;
-    text-transform:uppercase;
-    font-weight:500;
-  }
-  .lobby .room-display .code{
-    font-family: var(--font-display);
-    font-size: clamp(40px, 6vw, 56px);
-    font-weight:700;
-    color: var(--gold-light);
-    letter-spacing:10px;
-    text-shadow: 0 4px 20px rgba(208, 144, 30, 0.3);
-  }
-  .lobby .room-display .hint{
-    color: var(--muted);
-    font-size: clamp(12px, 1.5vw, 13px);
-    margin-top:12px;
-  }
-
-  .lobby .players-grid{
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
-    gap:12px;
-    margin:24px 0;
-  }
-  .lobby .p-card{
-    background: var(--card);
-    border:1px solid var(--line);
-    border-radius: var(--radius-md);
-    padding:16px;
-    text-align:center;
-    transition: all var(--duration-fast) var(--ease-out-quart);
-  }
-  .lobby .p-card:hover{
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-md);
-    border-color: var(--line-strong);
-  }
-  .lobby .p-card .avatar{ font-size:32px; margin-bottom:4px; }
-  .lobby .p-card .name{ font-size: clamp(13px, 1.6vw, 14px); color: var(--ink); font-weight:500; }
-  .lobby .p-card .role{ font-size: clamp(10px, 1.2vw, 11px); color: var(--muted); }
-
-  /* ── 筛选行 ── */
-  .filter-row{
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
-    margin:16px 0;
-  }
-  .filter-row button{
-    padding:7px 16px;
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-full);
-    background:transparent;
-    color: var(--muted);
-    font-size: clamp(12px, 1.5vw, 13px);
-    cursor:pointer;
-    font-family: inherit;
-    font-weight:500;
-    transition: all var(--duration-instant) var(--ease-out-quart);
-  }
-  .filter-row button.active{
-    border-color: var(--gold);
-    color: var(--gold);
-    background: rgba(188, 152, 101, 0.1);
-    font-weight:700;
-    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.06);
-  }
-  .filter-row button:hover{ border-color: rgba(188, 152, 101, 0.35); }
-
-  /* ── 题目选择芯片 ── */
-  .soup-chip{
-    flex:0 0 auto;
-    min-width:120px;
-    max-width:180px;
-    padding:9px 12px;
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-md);
-    cursor:pointer;
-    transition: all var(--duration-fast) var(--ease-out-quart);
-    background: var(--card);
-  }
-  .soup-chip:hover{
-    border-color: var(--gold);
-    background: rgba(181, 154, 117, 0.08);
-    transform: translateY(-2px);
-  }
-  .soup-chip.selected{
-    border-color: var(--gold);
-    background: rgba(195, 149, 83, 0.12);
-    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
-  }
-  .chip-title{
-    font-size: clamp(12px, 1.5vw, 13px);
-    color: var(--ink);
-    font-weight:600;
-    white-space:nowrap;
-    overflow:hidden;
-    text-overflow:ellipsis;
-  }
-
-  /* ── 汤面卡片 ── */
-  .surface-card{
-    background: var(--card);
-    border:1.5px solid var(--gold);
-    border-radius: var(--radius-md);
-    padding:20px;
-    margin:16px 0;
-    transition: padding var(--duration-fast) var(--ease-out-quart);
-  }
-  .surface-card .label{
-    font-size: clamp(12px, 1.4vw, 13px);
-    color: var(--gold);
-    font-weight:600;
-    margin-bottom:8px;
-  }
-  .surface-card .text{
-    font-size: clamp(14px, 1.7vw, 15px);
-    line-height:1.85;
-  }
-  .surface-head{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    cursor:pointer;
-    user-select:none;
-    -webkit-user-select:none;
-  }
-  .surface-head .label{ margin-bottom:0; }
-  .surface-toggle{
-    font-size:11px;
-    color: var(--muted);
-    transition: transform var(--duration-fast) var(--ease-out-quart);
-  }
-  .surface-card.collapsed .text{ display:none; }
-  .surface-card.collapsed .surface-toggle{ transform: rotate(-90deg); }
-  .surface-card.collapsed{ padding:14px 16px; }
-
-  /* ── 空状态 ── */
-  .chat-empty{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    color: var(--muted);
-    font-size: clamp(13px, 1.6vw, 14px);
-    padding:60px 20px;
-    text-align:center;
-  }
-  .chat-empty-sub{ font-size: clamp(11px, 1.3vw, 12px); margin-top:6px; opacity:0.6; }
-
-  /* ═══════════════════════════════════
-     Results 结果页
-     ═══════════════════════════════════ */
-  .results{
-    max-width:480px;
-    margin:0 auto;
-    padding:60px 24px;
-    text-align:center;
-  }
-  .results .trophy{
-    font-size: clamp(48px, 7vw, 64px);
-    margin-bottom:16px;
-    animation: trophyBounce var(--duration-slow) var(--ease-out-quart);
-  }
-  @keyframes trophyBounce{
-    0%{ opacity:0; transform: scale(0.5) translateY(-20px); }
-    60%{ transform: scale(1.1) translateY(5px); }
-    100%{ opacity:1; transform: scale(1) translateY(0); }
-  }
-  .results h1{
-    font-family: var(--font-display);
-    font-size: clamp(20px, 2.5vw, 24px);
-    color: var(--gold);
-    margin-bottom:8px;
-    font-weight:700;
-  }
-  .results .winner{
-    font-size: clamp(16px, 2vw, 18px);
-    color: var(--ink);
-    margin-bottom:24px;
-  }
-  .results .truth-card{
-    background: var(--card);
-    border:1.5px solid var(--gold);
-    border-radius: var(--radius-lg);
-    padding:24px;
-    margin:24px 0;
-    text-align:left;
-    box-shadow: var(--shadow-glow);
-  }
-  .results .truth-card .label{
-    font-size: clamp(12px, 1.4vw, 13px);
-    color: var(--gold);
-    margin-bottom:10px;
-    font-weight:600;
-  }
-  .results .truth-card .text{
-    font-size: clamp(14px, 1.7vw, 15px);
-    line-height:1.85;
-  }
-
-  /* ── 返回链接（统一导航） ── */
-  .back-link{
-    font-size: clamp(12px, 1.5vw, 13px);
-    color: var(--muted);
-    text-decoration:none;
-    white-space:nowrap;
-    padding:6px 14px;
-    border:1px solid var(--line);
-    border-radius: var(--radius-full);
-    transition: all var(--duration-instant) var(--ease-out-quart);
-    font-weight:500;
-    display:inline-block;
-  }
-  .back-link:hover{
-    color: var(--gold-light);
-    border-color: var(--gold);
-    background: rgba(208,144,30,.06);
-  }
-  .hidden{ display:none!important; }
-
-  /* ── 回合横幅 ── */
-  .turn-banner{
-    padding:10px 18px;
-    background: rgba(188, 152, 101, 0.08);
-    border:1.5px solid rgba(195, 149, 83, 0.25);
-    border-radius: var(--radius-md);
-    font-size: clamp(12px, 1.5vw, 13px);
-    color: var(--gold);
-    text-align:center;
-    margin-bottom:12px;
-  }
-
-  /* ── Guess Modal ── */
-  .guess-modal{
-    position:fixed;
-    inset:0;
-    background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    z-index:200;
-    animation: modalFadeIn var(--duration-fast) var(--ease-out-quart);
-  }
-  @keyframes modalFadeIn{
-    0%{ opacity:0; }
-    100%{ opacity:1; }
-  }
-  .guess-modal .box{
-    background: var(--card);
-    border-radius: var(--radius-xl);
-    padding:28px;
-    max-width:440px;
-    width:90%;
-    box-shadow: var(--shadow-lg);
-    animation: modalSlideUp var(--duration-normal) var(--ease-out-expo);
-  }
-  @keyframes modalSlideUp{
-    0%{ opacity:0; transform: translateY(30px) scale(0.96); }
-    100%{ opacity:1; transform: translateY(0) scale(1); }
-  }
-  .guess-modal textarea{
-    width:100%;
-    background: var(--bg-deep);
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding:13px;
-    color: var(--ink);
-    font-size: clamp(13px, 1.6vw, 14px);
-    resize:vertical;
-    min-height:80px;
-    outline:none;
-    font-family: inherit;
-    transition: all var(--duration-fast) var(--ease-out-quart);
-    margin-bottom:14px;
-  }
-  .guess-modal textarea:focus{
-    border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
-  }
-  .guess-modal textarea::placeholder{ color: var(--muted-dim); }
-  .guess-modal .actions{ display:flex; gap:14px; justify-content:flex-end; }
-
-  /* ── 反应按钮 ── */
-  .react-btn{
-    font-size:16px;
-    padding:3px 7px;
-    border:none;
-    border-radius:7px;
-    background: var(--bg-deep);
-    cursor:pointer;
-    opacity:0.45;
-    transition: all var(--duration-instant) var(--ease-out-quart);
-  }
-  .react-btn:hover{
-    opacity:1;
-    background: rgba(188, 152, 101, 0.12);
-    transform: scale(1.15);
-  }
-  .react-count{
-    display:inline-block;
-    margin-right:6px;
-    font-size: clamp(12px, 1.5vw, 14px);
-    opacity:0.65;
-  }
-
-  /* ── 计时器 ── */
-  .timer-wrap{
-    display:flex;
-    align-items:center;
-    gap:5px;
-    font-size: clamp(17px, 2vw, 18px);
-    font-weight:700;
-    color: var(--gold-light);
-    font-variant-numeric: tabular-nums;
-    min-width:52px;
-    justify-content:center;
-  }
-  .timer-icon{ font-size:14px; opacity:0.7; }
-  #timerDisplay{ transition: color var(--duration-normal) var(--ease-out-quart); font-variant-numeric: tabular-nums; }
-
-  .game-topbar{ display:none; }
-
-  /* ═══════════════════════════════════
-     移动端适配
-     ═══════════════════════════════════ */
-  @media(max-width:720px){
-    .landing{ padding:36px 16px; }
-    .landing h1{ font-size:22px; }
-    .card{ padding:20px 16px; }
-    .card input{ padding:14px 12px; font-size:16px; } /* 防 iOS 缩放 */
-    .btn{ padding:14px 24px; font-size:16px; }
-
-    .lobby{ padding:24px 16px; }
-    .lobby .room-display .code{ font-size: clamp(28px, 8vw, 36px); letter-spacing:4px; }
-    .lobby .players-grid{ grid-template-columns:repeat(auto-fill,minmax(80px,1fr)); gap:10px; }
-    .lobby .p-card{ padding:12px 8px; }
-    .lobby .p-card .avatar{ font-size:24px; }
-
-    .filter-row button{ padding:9px 14px; font-size:14px; }
-
-    /* 折叠侧边栏 */
-    .game-wrap{ flex-direction:column; }
-    .sidebar{
-      position:fixed;
-      top:0; left:0; bottom:0;
-      width:260px;
-      z-index:50;
-      transform:translateX(-100%);
-      box-shadow: var(--shadow-lg);
-    }
-    .sidebar.open{ transform:translateX(0); }
-    .sidebar-toggle{ display:flex; }
-    .sidebar-overlay{ display:block; }
-    .sidebar-overlay.hidden{ display:none; }
-    .sidebar h3{ font-size:14px; }
-    .sidebar .btn-sm{ padding:9px 14px; font-size:14px; }
-
-    .main-area{ margin-top:46px; }
-    .topbar{ padding:9px 12px; gap:7px; min-height:44px; }
-    .topbar .room-code{ font-size:15px; }
-
-    .surface-card{ margin:0; padding:14px 18px; border-radius:0; border-left:0; border-right:0; }
-    .surface-card .text{ font-size:14px; line-height:1.75; }
-    .surface-card.collapsed{ padding:10px 16px; border-radius:0; }
-
-    .chat-area{ padding:12px; gap:9px; flex:1; margin:8px; border-radius: var(--radius-md); background: rgba(170, 156, 138, 0.03); min-height:160px; }
-    .msg{ padding:10px 13px; font-size:13px; max-width:90%; }
-    .msg .who{ font-size:10px; }
-    .msg .ans-tag{ font-size:10px; }
-
-    .input-bar{ padding:11px 12px; gap:7px; position:sticky; bottom:0; }
-    .input-bar input{ padding:12px 10px; font-size:16px; } /* 防 iOS 缩放 */
-    .input-bar .btn{ padding:11px 13px; font-size:13px; white-space:nowrap; }
-    .turn-banner{ font-size:12px; }
-
-    .guess-modal .box{ padding:20px 16px; }
-    .guess-modal textarea{ font-size:16px; min-height:60px; }
-
-    .results{ padding:36px 16px; }
-    .results .trophy{ font-size:48px; }
-    .results h1{ font-size:20px; }
-  }
-
-  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.3} }
-
-  /* ═══════════════════════════════════
-     闲聊浮窗（微信风格）
-     ═══════════════════════════════════ */
-  .chat-fab{
-    position:fixed;
-    right:16px;
-    bottom:100px;
-    z-index:300;
-    width:54px;
-    height:54px;
-    border-radius:50%;
-    background: linear-gradient(135deg, var(--gold), #845a0f);
-    color: var(--bg-deep);
-    border:none;
-    font-size:24px;
-    cursor:grab;
-    box-shadow: var(--shadow-md), 0 0 20px rgba(195, 149, 83, 0.2);
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    transition: transform var(--duration-fast) var(--ease-out-quart);
-    touch-action:none;
-  }
-  .chat-fab:active{ cursor:grabbing; }
-  .chat-fab:hover{
-    transform: scale(1.1);
-    box-shadow: var(--shadow-lg), 0 0 28px rgba(202, 147, 62, 0.25);
-  }
-  .chat-fab .unread{
-    position:absolute;
-    top:-3px;
-    right:-3px;
-    background: var(--red);
-    color:#fff;
-    font-size:10px;
-    min-width:19px;
-    height:19px;
-    border-radius:10px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    padding:0 5px;
-    font-weight:700;
-  }
-
-  .chat-float{
-    position:fixed;
-    left:50%;
-    top:50%;
-    transform:translate(-50%,-50%);
-    z-index:300;
-    width:min(360px,92vw);
-    height:480px;
-    max-height:70vh;
-    background: var(--card);
-    border:1.5px solid var(--gold);
-    border-radius: var(--radius-xl);
-    display:flex;
-    flex-direction:column;
-    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.6);
-    overflow:hidden;
-    animation: floatIn var(--duration-normal) var(--ease-out-expo);
-  }
-  @keyframes floatIn{
-    0%{ opacity:0; transform: translate(-50%,-45%) scale(0.95); }
-    100%{ opacity:1; transform: translate(-50%,-50%) scale(1); }
-  }
-  .chat-float.hidden{ display:none; }
-
-  .chat-float-head{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:13px 17px;
-    background: rgba(188, 152, 101, 0.1);
+  .main-area{ flex:1; display:flex; flex-direction:column; min-width:0; min-height:0; }
+  .main-area > *{ flex:0 0 auto; }
+  .topbar{
+    display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; column-gap:var(--space-3);
+    min-height:56px; padding:calc(env(safe-area-inset-top) + 6px) var(--gutter) 6px;
     border-bottom:1px solid var(--line);
   }
-  .chat-float-head .title{
-    font-size:15px;
-    font-weight:600;
-    color: var(--gold-light);
+  .topbar .spacer{ display:none; }
+  .topbar .badge{ display:block; padding:0; border:0; overflow:hidden; text-overflow:ellipsis; }
+  #puzzleTitle{ font-family:var(--font-display); font-size:1.0625rem; font-weight:700; line-height:1.4; letter-spacing:var(--tracking-title); color:var(--ink); }
+  #statusBadge2{ grid-column:1; }
+  #statusBadge2 img{ width:12px; height:12px; vertical-align:-1px; }
+  .timer-wrap{
+    grid-column:2; grid-row:1/3;
+    display:flex; align-items:center; justify-content:center; gap:6px;
+    min-width:76px; min-height:var(--tap-sm); padding:0 var(--space-3);
+    border:1px solid var(--line-strong); border-radius:var(--radius-full);
+    font-size:var(--text-lg); font-weight:700; font-variant-numeric:tabular-nums; color:var(--gold-light);
   }
-  .chat-float-head .close{
-    background:none;
-    border:none;
-    color: var(--muted);
-    font-size:20px;
-    cursor:pointer;
-    padding:0 5px;
-    transition: color var(--duration-instant) var(--ease-out-quart);
-  }
-  .chat-float-head .close:hover{ color: var(--red); }
+  .timer-icon{ display:flex; color:var(--muted); }
+  .timer-icon svg{ width:16px; height:16px; }
+  .timer-wrap:has([style*="--red"]){ border-color:var(--red); background:rgba(229,138,128,.1); }
 
-  .chat-float-msgs{
-    flex:1;
-    overflow-y:auto;
-    padding:13px;
-    display:flex;
-    flex-direction:column;
-    gap:9px;
+  .surface-card{ padding:0 var(--gutter) var(--space-3); border-bottom:1px solid var(--line); background:var(--bg-card); }
+  .surface-head{ display:flex; align-items:center; justify-content:space-between; min-height:var(--tap-sm); cursor:pointer; -webkit-user-select:none; user-select:none; }
+  .surface-head .label{ font-size:var(--text-sm); font-weight:600; color:var(--gold-light); }
+  .surface-toggle{ display:flex; color:var(--muted); transform:rotate(180deg); transition:transform var(--duration-fast) var(--ease-out-quart); }
+  .surface-toggle svg{ width:20px; height:20px; }
+  .surface-card.collapsed .surface-toggle{ transform:none; }
+  .surface-card .text{
+    max-height:34vh; overflow-y:auto; overflow-wrap:anywhere;
+    font-family:var(--font-display); font-size:1.0625rem; line-height:1.85; letter-spacing:.02em;
   }
-  .fmsg{
-    max-width:78%;
-    padding:9px 13px;
-    border-radius: var(--radius-md);
-    font-size:13px;
-    line-height:1.5;
-    word-break:break-word;
-    animation: fmsgIn var(--duration-fast) var(--ease-out-quint);
-  }
-  @keyframes fmsgIn{
-    0%{ opacity:0; transform: translateY(6px); }
-    100%{ opacity:1; transform: translateY(0); }
-  }
-  .fmsg .fwho{ font-size:10px; opacity:0.58; margin-bottom:2px; }
-  .fmsg.mine{
-    align-self:flex-end;
-    background: var(--teal-d);
-    color:#fff;
-    border-bottom-right-radius:3px;
-  }
-  .fmsg.other{
-    align-self:flex-start;
-    background: var(--card-hover);
-    color: var(--ink);
-    border:1px solid var(--line);
-    border-bottom-left-radius:3px;
-  }
-  .fmsg.emoji-only{
-    font-size:26px;
-    background:transparent;
-    border:none;
-    padding:3px 5px;
+  /* 手机默认收起：保留两行汤面，不必展开也能记得谜题 */
+  .surface-card.collapsed .text{
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden;
+    font-size:var(--text-base); line-height:1.7;
   }
 
-  .chat-float-emojis{
-    display:flex;
-    gap:5px;
-    padding:9px 13px;
-    border-top:1px solid var(--line);
-    flex-wrap:wrap;
+  .chat-area{
+    flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+    display:flex; flex-direction:column; gap:var(--space-3); padding:var(--space-4) var(--gutter);
   }
-  .chat-float-emojis button{
-    background:none;
-    border:none;
-    font-size:20px;
-    cursor:pointer;
-    padding:5px;
-    border-radius:9px;
-    transition: all var(--duration-instant) var(--ease-out-quart);
-  }
-  .chat-float-emojis button:hover{ background: rgba(195, 149, 83, 0.15); transform: scale(1.15); }
+  .chat-area > *{ flex:0 0 auto; }
+  .chat-empty{ margin:auto; display:flex; flex-direction:column; align-items:center; text-align:center; color:var(--ink-dim); }
+  .chat-empty img{ filter:var(--ico-gold); }
+  .chat-empty-sub{ font-size:var(--text-sm); color:var(--muted); }
 
-  .chat-float-input{
-    display:flex;
-    gap:9px;
-    padding:10px 13px;
-    border-top:1px solid var(--line);
-    align-items:center;
+  /* 每次轮询都会整体重绘，消息不做入场动画，否则会反复闪动 */
+  .msg{
+    max-width:86%; padding:var(--space-2) 14px;
+    border:1px solid var(--line); border-radius:var(--radius-lg); line-height:1.6; overflow-wrap:anywhere;
   }
-  .chat-float-input input{
-    flex:1;
-    background: var(--bg-deep);
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-sm);
-    padding:9px 13px;
-    color: var(--ink);
-    font-size:13px;
-    outline:none;
-    font-family:inherit;
-    transition: all var(--duration-fast) var(--ease-out-quart);
+  .msg-q{ align-self:flex-end; border-color:transparent; border-bottom-right-radius:4px; background:var(--bg-hover); }
+  .msg-a{ align-self:flex-start; border-bottom-left-radius:4px; background:var(--bg-card); }
+  .msg-sys{ align-self:center; border:0; text-align:center; font-size:var(--text-sm); color:var(--muted); }
+  .msg .who{ font-size:var(--text-xs); color:var(--muted); }
+  .msg .who span{ font-size:inherit!important; font-variant-numeric:tabular-nums; }
+  .msg > div[style*="italic"]{ font-size:var(--text-sm)!important; font-style:normal!important; opacity:1!important; color:var(--ink-dim); }
+  .ans-tag{
+    display:inline-block; padding:2px 10px; border:1px solid; border-radius:var(--radius-sm);
+    font-family:var(--font-display); font-size:var(--text-base); font-weight:700; letter-spacing:var(--tracking-title);
   }
-  .chat-float-input input:focus{
-    border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
+  .ans-yes{ color:var(--green); background:rgba(125,187,134,.1); border-color:rgba(125,187,134,.4); }
+  .ans-no{ color:var(--red); background:rgba(229,138,128,.1); border-color:rgba(229,138,128,.4); }
+  .ans-part{ color:var(--amber); background:rgba(224,168,78,.1); border-color:rgba(224,168,78,.4); }
+  .ans-hint{ color:var(--gold-light); background:var(--gold-wash); border-color:var(--gold-line); }
+  .ans-irr{ font-family:inherit; font-size:var(--text-sm); font-weight:400; letter-spacing:0; color:var(--ink-dim); border-color:var(--line-strong); }
+
+  /* 提问质量：JS 引用的 mood-*.svg 缺失，用现有图标代替（同 game.html） */
+  .ans-tag + span[title]{
+    display:inline-block; width:18px; height:18px; vertical-align:-4px; background:var(--gold-light);
+    -webkit-mask:var(--mark) center/contain no-repeat; mask:var(--mark) center/contain no-repeat;
   }
-  .chat-float-input .send{
-    background: var(--gold);
-    color: var(--bg-deep);
-    border:none;
-    border-radius: var(--radius-sm);
-    padding:9px 15px;
-    font-size:13px;
-    cursor:pointer;
-    font-weight:700;
-    transition: all var(--duration-instant) var(--ease-out-quart);
+  .ans-tag + span[title] img{ display:none; }
+  .ans-tag + [title="insight"]{ --mark:url(icons/sparkle.svg); }
+  .ans-tag + [title="clever"]{ --mark:url(icons/bulb.svg); }
+  .ans-tag + [title="offtrack"]{ --mark:url(icons/mood-stuck.svg); background:var(--muted); }
+  .ans-tag + [title="ridiculous"]{ --mark:url(icons/face-laugh.svg); background:var(--muted); }
+
+  .react-count{ display:inline-block; margin-right:var(--space-2); font-size:var(--text-sm); color:var(--ink-dim); font-variant-numeric:tabular-nums; }
+  .react-btns{ gap:0!important; margin:0 -10px calc(var(--space-1) * -1)!important; }
+  .react-btn{ width:var(--tap-sm); height:var(--tap-sm); border:0; border-radius:var(--radius-full); background:none; cursor:pointer; }
+  .react-btn img{ filter:var(--ico-dim); }
+  .react-btn:active{ background:var(--gold-wash); }
+
+  /* 输入栏：首行右侧 52px 留给闲聊按钮停靠 */
+  .input-bar{
+    display:flex; flex-direction:column; gap:var(--space-2);
+    padding:var(--space-2) var(--gutter) calc(env(safe-area-inset-bottom) + var(--space-2));
+    border-top:1px solid var(--line); background:var(--bg);
   }
-  .chat-float-input .send:hover{
-    background: var(--gold-light);
-    transform: translateY(-1px);
+  .turn-info{
+    min-height:var(--tap); padding-right:52px; line-height:var(--tap);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-sm); color:var(--muted);
+  }
+  .input-bar:has(#qInput2:enabled) .turn-info{ font-size:var(--text-base); font-weight:600; color:var(--gold-light); }
+  .input-row{ display:flex; gap:var(--space-2); }
+  .input-row .input{ flex:1; width:auto; min-width:0; min-height:48px; }
+  .input-row .input:disabled{ opacity:.6; }
+  .input-row .btn{ flex:0 0 auto; min-height:48px; padding:0 var(--space-5); font-size:var(--text-base); }
+  .action-row{ display:flex; gap:var(--space-2); }
+  .action-row .btn{ flex:1; min-height:var(--tap); white-space:nowrap; }
+  #guessBtn{ color:var(--gold-light); border-color:var(--gold-line); }
+
+  /* ── 结算 ── */
+  .results{ max-width:560px; margin:0 auto; padding:calc(env(safe-area-inset-top) + var(--space-8)) var(--gutter) var(--space-4); text-align:center; }
+  .trophy{ font-size:64px; line-height:1; margin-bottom:var(--space-3); animation:rise-in var(--duration-slow) var(--ease-out-quint); }
+  .winner{ margin-top:var(--space-1); color:var(--ink-dim); overflow-wrap:anywhere; }
+  .truth-card{
+    margin:var(--space-6) 0; padding:var(--space-5);
+    border:1px solid var(--gold-line); border-radius:var(--radius-lg); background:var(--bg-card); text-align:left;
+  }
+  .truth-card .label{ margin-bottom:var(--space-3); font-weight:600; color:var(--gold-light); }
+  .truth-card .text{ font-family:var(--font-display); font-size:1.125rem; line-height:2; letter-spacing:.03em; overflow-wrap:anywhere; text-wrap:pretty; }
+  #restartPanel{ text-align:left; }
+  #restartPanel .soup-list{ margin:var(--space-3) 0 var(--space-4); }
+  .wait-ico{ display:inline-flex; color:var(--gold-light); animation:skeleton-pulse 1.6s var(--ease-in-out) infinite alternate; }
+  .wait-ico svg{ width:36px; height:36px; }
+  #restartWait p{ font-weight:600; }
+  #restartWait p + p{ font-size:var(--text-sm); font-weight:400; color:var(--muted); }
+  #backHomeBtn{ margin-top:var(--space-3); }
+
+  /* ── 猜汤底 ── */
+  .guess-modal{
+    position:fixed; inset:0; z-index:var(--z-overlay);
+    display:flex; align-items:center; justify-content:center; padding:var(--space-4);
+    background:var(--scrim); animation:fade-in var(--duration-fast) var(--ease-out-quart);
+  }
+  .guess-modal .box{ max-width:440px; }
+  .guess-modal h2{ margin-bottom:var(--space-2); font-size:var(--text-xl); }
+  .guess-modal p{ margin-bottom:var(--space-4); font-size:var(--text-sm); color:var(--ink-dim); }
+  .guess-modal .actions{ display:flex; gap:var(--space-2); margin-top:var(--space-4); }
+  .guess-modal .actions .btn{ flex:1; min-height:var(--tap); font-size:var(--text-base); }
+
+  /* ── 闲聊 ── */
+  .chat-fab{
+    position:fixed; right:var(--gutter); bottom:calc(var(--tabbar-h) + 76px); z-index:30;
+    display:flex; align-items:center; justify-content:center;
+    width:var(--tap); height:var(--tap); border:1px solid var(--gold-line); border-radius:50%;
+    background:var(--bg-elevated); cursor:grab; touch-action:none;
+  }
+  .chat-fab > img{ filter:var(--ico-gold); pointer-events:none; }
+  .chat-fab:active{ cursor:grabbing; background:var(--bg-hover); }
+  .game-wrap:not(.hidden) ~ .chat-fab{ bottom:calc(env(safe-area-inset-bottom) + 116px); } /* 停靠在输入栏首行，不压消息 */
+  .unread{
+    position:absolute; top:-4px; right:-4px; display:flex; align-items:center; justify-content:center;
+    min-width:20px; height:20px; padding:0 5px; border-radius:var(--radius-full);
+    background:var(--red); color:var(--on-gold); font-size:var(--text-xs); font-weight:700; line-height:1;
+  }
+  .chat-float{
+    position:fixed; right:var(--space-4); bottom:var(--space-4); z-index:var(--z-overlay);
+    display:flex; flex-direction:column; width:360px; height:520px; max-height:72vh; max-height:72dvh;
+    border:1px solid var(--line-strong); border-radius:var(--radius-xl); background:var(--bg-elevated);
+    box-shadow:var(--shadow-lg); overflow:hidden; animation:rise-in var(--duration-normal) var(--ease-out-quint);
+  }
+  .chat-float > *{ flex:0 0 auto; }
+  .chat-float-head{ display:flex; align-items:center; justify-content:space-between; padding:var(--space-1) var(--space-1) var(--space-1) var(--space-4); border-bottom:1px solid var(--line); }
+  .chat-float-head .title{ font-weight:600; }
+  .chat-float-head .close{ width:var(--tap); height:var(--tap); border:0; border-radius:var(--radius-full); background:none; cursor:pointer; }
+  .chat-float .chat-float-msgs{ flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:var(--space-2); padding:var(--space-3) var(--space-4); }
+  .chat-float-msgs > *{ flex:0 0 auto; }
+  .chat-float-msgs > div[style]{ margin:auto; font-size:var(--text-sm)!important; }
+  .fmsg{ max-width:80%; padding:var(--space-2) var(--space-3); border-radius:var(--radius-md); font-size:var(--text-sm); line-height:1.5; overflow-wrap:anywhere; }
+  .fmsg .fwho{ font-size:var(--text-xs); color:var(--muted); }
+  .fmsg.mine{ align-self:flex-end; border-bottom-right-radius:4px; background:var(--gold-wash); }
+  .fmsg.other{ align-self:flex-start; border-bottom-left-radius:4px; background:var(--bg-card); }
+  .fmsg.emoji-only{ padding:0 var(--space-1); background:none; font-size:28px; }
+  .chat-float-emojis{ display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); padding:var(--space-1) var(--space-2); border-top:1px solid var(--line); }
+  .chat-float-emojis button{ height:var(--tap-sm); border:0; border-radius:var(--radius-sm); background:none; cursor:pointer; }
+  .chat-float-emojis img{ width:22px; height:22px; vertical-align:middle; filter:var(--ico-gold); }
+  .chat-float-emojis button:active{ background:var(--gold-wash); }
+  .chat-float-input{ display:flex; gap:var(--space-2); padding:var(--space-2) var(--space-3) var(--space-3); }
+  .chat-float-input .input{ flex:1; width:auto; min-width:0; }
+
+  .icp-footer{ padding:var(--space-4); text-align:center; font-size:var(--text-xs); color:var(--muted-dim); }
+  .icp-footer a{ display:inline-block; padding:11px var(--space-1); color:inherit; text-decoration:none; }
+
+  @media(hover:hover){
+    .btn-gold:hover{ background:#dc9c2b; }
+    .btn-outline:hover,.btn-blue:hover,.lobby-room .btn-gold:hover,.soup-chip:hover,.chat-fab:hover,
+    .back-link:hover,.sidebar-toggle:hover,.chat-float-head .close:hover{ background:var(--bg-hover); }
+    .filter-row button:hover,.opt:hover{ border-color:var(--gold-line); }
+    .filter-row button.active:hover,.opt:has(input:checked):hover{ border-color:var(--gold); }
+    .react-btn:hover,.chat-float-emojis button:hover{ background:var(--gold-wash); }
+    .icp-footer a:hover{ color:var(--gold-light); }
   }
 
-  /* ═══════════════════════════════════
-     无障碍：减少动画
-     ═══════════════════════════════════ */
-  @media(prefers-reduced-motion:reduce){
-    *,*::before,*::after{
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
+  @media(min-width:721px){
+    body:has(#game:not(.hidden)){ --gutter:max(24px,calc((100vw - 240px - 720px) / 2)); } /* 阅读列最宽 720 */
+  }
+  @media(min-width:860px){
+    .landing{ grid-template-columns:repeat(2,minmax(0,1fr)); max-width:880px; }
+    .landing > :not(.entry-card){ grid-column:1/-1; }
+    .entry-card{ display:flex; flex-direction:column; }
+    .entry-card .btn{ margin-top:auto; }
+  }
+  @media(max-width:720px){
+    .sidebar-toggle{ display:flex; }
+    .topbar{ padding-right:60px; }
+    .sidebar{
+      position:fixed; top:0; bottom:0; left:0; z-index:50; width:min(280px,calc(100vw - 64px));
+      transform:translateX(-100%); visibility:hidden;
+      transition:transform var(--duration-normal) var(--ease-out-quint),visibility 0s var(--duration-normal);
     }
-    html{ scroll-behavior:auto; }
+    .sidebar.open{ transform:none; visibility:visible; transition-delay:0s; }
+    .sidebar-overlay{ display:block; }
+    .chat-float{ left:0; right:0; bottom:0; width:auto; border-width:1px 0 0; border-radius:var(--radius-xl) var(--radius-xl) 0 0; padding-bottom:env(safe-area-inset-bottom); }
   }
-
-  /* ── Focus 可见性（键盘导航）── */
-  :focus-visible{
-    outline:2px solid var(--gold);
-    outline-offset:2px;
+  /* 键盘弹起或横屏：汤面只留标题（点按可展开），提问者与操作并为一行 */
+  @media(max-height:480px){
+    .topbar{ min-height:48px; padding-block:2px; }
+    .surface-card{ padding-bottom:0; }
+    .surface-card.collapsed .text{ display:none; }
+    .input-bar{ flex-flow:row wrap; }
+    .turn-info{ flex:1 1 0; min-width:0; padding-right:0; }
+    .action-row{ margin-right:52px; }
+    .action-row .btn{ padding-inline:var(--space-2); }
+    .input-row{ flex:1 0 100%; order:2; }
+    .game-wrap:not(.hidden) ~ .chat-fab{ bottom:calc(env(safe-area-inset-bottom) + 64px); }
+    .chat-float{ max-height:100vh; max-height:100dvh; }
+    .chat-float-emojis{ grid-template-columns:repeat(12,minmax(40px,1fr)); overflow-x:auto; }
   }
-  :focus:not(:focus-visible){ outline:none; }
 </style>
 
 <meta name="description" content="和朋友一起玩海龟汤：创建房间、轮流提问、比拼谁能先猜中汤底。支持实时对战。">
@@ -1161,7 +451,6 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aihgt.site/multiplayer.html">
 <meta property="og:image" content="https://aihgt.site/icon-512.png">
-<link rel="stylesheet" href="tabbar.css">
 <script src="wx_share.js"></script>
 <script src="common.js"></script>
 </head>
@@ -1173,65 +462,65 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
   <h1>是也不是 · 多人对战</h1>
   <p class="sub">和朋友一起猜汤底，先猜中者获胜！</p>
 
-  <div class="card">
+  <div id="rejoinCard" class="card" style="display:none">
+    <h2><img src="icons/link.svg" class="ico"> 重新加入</h2>
+    <p class="rejoin-tip">你有一个未完成的房间，点击下方直接返回</p>
+    <div class="rejoin-code">
+      房间码：<b id="rejoinRoomCode">----</b>
+    </div>
+    <button class="btn btn-gold btn-block" id="rejoinLandingBtn"><img src="icons/link.svg" class="ico"> 重新加入</button>
+    <button class="btn btn-sm btn-outline btn-block" id="rejoinClearBtn"><img src="icons/close.svg" class="ico-sm"> 放弃并清除</button>
+  </div>
+
+  <div class="card entry-card">
     <h2><img src="icons/plus.svg" class="ico"> 创建房间</h2>
-    <input id="hostName" placeholder="你的昵称" maxlength="20">
+    <input class="input" id="hostName" aria-label="你的昵称" placeholder="你的昵称" maxlength="20">
     <div class="create-options">
       <label class="opt"><input type="radio" name="roomType" value="public" checked> 公开房间 <span class="opt-desc">所有人可见可加入</span></label>
       <label class="opt"><input type="radio" name="roomType" value="private"> 私人房间 <span class="opt-desc">密码加入，大厅不可见</span></label>
     </div>
     <div id="roomPwdRow" style="display:none">
-      <input id="roomPwd" placeholder="设置房间密码（4-8位）" maxlength="8" type="password">
+      <input class="input" id="roomPwd" aria-label="房间密码" placeholder="设置房间密码（4-8位）" maxlength="8" type="password">
     </div>
-    <button class="btn btn-gold" id="createBtn" style="width:100%">创建房间</button>
+    <button class="btn btn-gold btn-block" id="createBtn">创建房间</button>
   </div>
 
-  <div class="card">
+  <div class="card entry-card">
     <h2><img src="icons/tab-room.svg" class="ico"> 加入房间</h2>
-    <input id="joinName" placeholder="你的昵称" maxlength="20">
-    <input id="joinCode" placeholder="6位房间码" maxlength="6" style="text-transform:uppercase;letter-spacing:4px;text-align:center;font-size:20px">
+    <input class="input" id="joinName" aria-label="你的昵称" placeholder="你的昵称" maxlength="20">
+    <input class="input" id="joinCode" aria-label="6位房间码" placeholder="6位房间码" maxlength="6" autocomplete="off">
     <div id="joinPwdRow" style="display:none">
-      <input id="joinPwd" placeholder="房间密码（私人房间必填）" maxlength="8" type="password">
+      <input class="input" id="joinPwd" aria-label="房间密码" placeholder="房间密码（私人房间必填）" maxlength="8" type="password">
     </div>
-    <button class="btn btn-blue" id="joinBtn" style="width:100%">加入房间</button>
+    <button class="btn btn-blue btn-block" id="joinBtn">加入房间</button>
   </div>
 
   <div class="card" id="lobbyCard" style="display:none">
-    <h2><img src="icons/play.svg" class="ico"> 公开房间 <span id="lobbyCount" style="font-size:12px;color:var(--muted)"></span></h2>
-    <div id="lobbyList" style="display:flex;flex-direction:column;gap:8px"></div>
-  </div>
-
-  <div id="rejoinCard" class="card" style="display:none;border:1.5px solid var(--gold)">
-    <h2><img src="icons/link.svg" class="ico"> 重新加入</h2>
-    <p style="color:var(--muted);font-size:12px;margin:0 0 8px">你有一个未完成的房间，点击下方直接返回</p>
-    <div style="font-size:11px;color:var(--gold);margin-bottom:8px">
-      房间码：<b id="rejoinRoomCode">----</b>
-    </div>
-    <button class="btn btn-gold" id="rejoinLandingBtn" style="width:100%"><img src="icons/link.svg" class="ico"> 重新加入</button>
-    <button class="btn btn-sm btn-outline" id="rejoinClearBtn" style="margin-top:4px;width:100%;font-size:12px"><img src="icons/close.svg" class="ico-sm"> 放弃并清除</button>
+    <h2><img src="icons/play.svg" class="ico"> 公开房间 <span id="lobbyCount"></span></h2>
+    <div id="lobbyList"></div>
   </div>
 </div>
 
 <!-- Phase 2: Lobby -->
 <div id="lobby" class="lobby hidden">
-  <h1 style="text-align:center;color:var(--gold);font-size:22px;margin-bottom:8px">等待玩家加入</h1>
+  <h1>等待玩家加入</h1>
   <div class="room-display">
     <div class="room-label">房间码</div>
     <div class="code" id="lobbyCode">----</div>
-    <button class="btn btn-gold" id="copyCodeBtn" style="margin-top:12px;width:auto;padding:10px 24px"><img src="icons/link.svg" class="ico"> 复制房间码</button>
-    <div class="hint">告诉朋友这个房间码，让他们在 <b style="color:var(--gold)">加入房间</b> 里输入即可</div>
+    <button class="btn btn-gold" id="copyCodeBtn"><img src="icons/link.svg" class="ico"> 复制房间码</button>
+    <div class="hint">告诉朋友这个房间码，让他们在 <b>加入房间</b> 里输入即可</div>
   </div>
 
   <div class="players-grid" id="lobbyPlayers"></div>
 
   <div id="hostControls">
-    <h3 style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px;margin:20px 0 8px">游戏模式</h3>
+    <h3 class="set-title">游戏模式</h3>
     <div class="filter-row" id="modeFilters">
       <button data-m="casual" class="active"><img src="icons/coffee.svg" class="ico"> 休闲模式</button>
       <button data-m="challenge"><img src="icons/bolt.svg" class="ico"> 挑战模式</button>
     </div>
-    <div style="font-size:11px;color:var(--muted);margin-top:-8px;margin-bottom:12px" id="modeHint">不计时、不计分，轻松推理</div>
-    <h3 style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px">主持风格</h3>
+    <div class="set-hint" id="modeHint">不计时、不计分，轻松推理</div>
+    <h3 class="set-title">主持风格</h3>
     <div class="filter-row" id="styleFilters">
       <button data-s="冷静侦探" class="active"><img src="icons/style-detective.svg" class="ico-sm"> 冷静侦探</button>
       <button data-s="热心引导"><img src="icons/style-guide.svg" class="ico-sm"> 热心引导</button>
@@ -1239,55 +528,54 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
       <button data-s="毒舌吐槽"><img src="icons/style-roast.svg" class="ico-sm"> 毒舌吐槽</button>
       <button data-s="戏精附体"><img src="icons/style-drama.svg" class="ico-sm"> 戏精附体</button>
     </div>
-    <h3 style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px">选择难度</h3>
+    <h3 class="set-title">选择难度</h3>
     <div class="filter-row" id="diffFilters">
       <button data-d="全部" class="active">全部</button>
       <button data-d="入门">入门</button>
       <button data-d="进阶">进阶</button>
       <button data-d="烧脑">烧脑</button>
     </div>
-    <h3 style="color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px;margin:16px 0 8px">
-      指定题目 <span style="font-weight:400;opacity:0.6">（可选，不选则随机）</span>
+    <h3 class="set-title">
+      指定题目 <span>（可选，不选则随机）</span>
     </h3>
-    <div id="soupSelector" style="max-height:260px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:8px;
-      padding:4px 0;scrollbar-width:thin">
-      <div style="color:var(--muted);font-size:12px;padding:12px">加载题库中…</div>
+    <div id="soupSelector" class="soup-list">
+      <div class="soup-tip">加载题库中…</div>
     </div>
-    <button class="btn btn-gold" id="startBtn" style="width:100%;margin-top:16px">开始游戏（至少2人）</button>
+    <button class="btn btn-gold btn-block" id="startBtn">开始游戏（至少2人）</button>
   </div>
 
-  <button class="btn btn-outline" id="leaveLobbyBtn" style="width:100%;margin-top:12px">离开房间</button>
+  <button class="btn btn-outline btn-block" id="leaveLobbyBtn">离开房间</button>
 </div>
 
 <!-- Phase 3: Game -->
 <div id="game" class="game-wrap hidden">
   <div class="sidebar-overlay hidden" id="sidebarOverlay"></div>
-  <button class="sidebar-toggle" id="sidebarToggle"><img src="icons/menu-dots.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+  <button class="sidebar-toggle" id="sidebarToggle" aria-label="房间与玩家"><img src="icons/menu-dots.svg" alt=""></button>
   <div class="sidebar" id="sidebar">
     <div>
       <h3>房间</h3>
-      <div style="font-size:20px;font-weight:700;color:var(--gold);letter-spacing:2px" id="gameCode">----</div>
+      <div id="gameCode">----</div>
     </div>
     <div>
       <h3>玩家</h3>
       <div id="gamePlayers"></div>
     </div>
-    <button class="btn btn-sm btn-outline" id="leaveGameBtn" style="margin-top:auto">离开房间</button>
+    <button class="btn btn-sm btn-outline" id="leaveGameBtn">离开房间</button>
   </div>
 
   <div class="main-area">
     <div class="topbar">
       <span class="badge" id="puzzleTitle">加载中...</span>
       <span class="spacer"></span>
-      <span class="timer-wrap"><span class="timer-icon">⏱</span><span id="timerDisplay">30</span></span>
+      <span class="timer-wrap"><span class="timer-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 1.5M9.5 2.5h5"/></svg></span><span id="timerDisplay">30</span></span>
       <span class="spacer"></span>
       <span class="badge" id="statusBadge2">连接中…</span>
     </div>
 
-    <div class="surface-card" id="surfaceCard" style="margin:0;border-radius:0;border-left:0;border-right:0">
+    <div class="surface-card" id="surfaceCard">
       <div class="surface-head" onclick="toggleSurface()">
         <span class="label"><img src="icons/book.svg" class="ico"> 汤面</span>
-        <span class="surface-toggle" id="surfaceToggle">▼</span>
+        <span class="surface-toggle" id="surfaceToggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span>
       </div>
       <div class="text" id="surfaceText">...</div>
     </div>
@@ -1303,7 +591,7 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
     <div class="input-bar">
       <div id="turnInfo" class="turn-info"></div>
       <div class="input-row">
-        <input id="qInput2" placeholder="输入你的问题..." disabled>
+        <input class="input" id="qInput2" aria-label="你的问题" placeholder="输入你的问题..." disabled>
         <button class="btn btn-sm btn-gold" id="sendBtn2" disabled>提问</button>
       </div>
       <div class="action-row">
@@ -1323,28 +611,28 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
     <div class="label"><img src="icons/book.svg" class="ico"> 汤底（真相）</div>
     <div class="text" id="truthText"></div>
   </div>
-  <div id="restartPanel" style="display:none;margin-top:16px">
-    <h3 style="color:var(--gold);font-size:14px">选一道新题目，再来一局</h3>
-    <div class="filter-row" id="restartT1" style="margin:8px 0">
+  <div id="restartPanel" style="display:none">
+    <h3 class="set-title">选一道新题目，再来一局</h3>
+    <div class="filter-row" id="restartT1">
       <button data-t1="全部" class="active">全部</button>
     </div>
-    <div id="restartSoupSel" style="max-height:220px;overflow-y:auto;display:flex;flex-wrap:wrap;gap:8px;padding:4px 0;margin-bottom:12px"></div>
-    <button class="btn btn-gold" id="restartBtn" style="width:100%"><img src="icons/restart.svg" class="ico"> 开始新一局</button>
+    <div id="restartSoupSel" class="soup-list"></div>
+    <button class="btn btn-gold btn-block" id="restartBtn"><img src="icons/restart.svg" class="ico"> 开始新一局</button>
   </div>
-  <div id="restartWait" style="display:none;margin-top:16px;text-align:center">
-    <div style="font-size:40px;animation:pulse 1.5s infinite">⏳</div>
-    <p style="color:var(--gold-light);font-size:14px;margin:12px 0 8px">等待房主开始新一轮...</p>
-    <p style="color:var(--muted);font-size:12px">房主正在选择新题目，马上就好</p>
+  <div id="restartWait" style="display:none">
+    <div class="wait-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h11M6.5 20.5h11M8 3.5v3.2c0 2.3 4 3.3 4 5.3s-4 3-4 5.3v3.2M16 3.5v3.2c0 2.3-4 3.3-4 5.3s4 3 4 5.3v3.2"/></svg></div>
+    <p>等待房主开始新一轮...</p>
+    <p>房主正在选择新题目，马上就好</p>
   </div>
-  <button class="btn btn-outline" id="backHomeBtn" style="margin-top:8px">返回首页</button>
+  <button class="btn btn-outline btn-block" id="backHomeBtn">返回首页</button>
 </div>
 
 <!-- Guess Modal -->
-<div id="guessModal" class="guess-modal hidden">
-  <div class="box">
-    <h2 style="color:var(--gold);font-size:18px;margin-bottom:16px;font-weight:500"><img src="icons/crystal-ball.svg" class="ico"> 猜汤底</h2>
-    <p style="color:var(--muted);font-size:13px;margin-bottom:12px">输入你认为的真相。猜对则获胜，猜错可以继续提问。</p>
-    <textarea id="guessInput" placeholder="我觉得真相是..." maxlength="500"></textarea>
+<div id="guessModal" class="guess-modal hidden" role="dialog" aria-modal="true" aria-labelledby="guessHeading">
+  <div class="box modal-box">
+    <h2 id="guessHeading"><img src="icons/crystal-ball.svg" class="ico"> 猜汤底</h2>
+    <p>输入你认为的真相。猜对则获胜，猜错可以继续提问。</p>
+    <textarea class="input" id="guessInput" aria-label="你的猜测" placeholder="我觉得真相是..." maxlength="500"></textarea>
     <div class="actions">
       <button class="btn btn-sm btn-outline" id="guessCancel">取消</button>
       <button class="btn btn-sm btn-gold" id="guessSubmit">提交猜测</button>
@@ -1353,32 +641,32 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
 </div>
 
 <!-- 闲聊浮窗 -->
-<button class="chat-fab" id="chatFab" style="display:none"><img src="icons/chat-bubble.svg" style="width:22px;height:22px"><span class="unread" id="chatUnread" style="display:none">0</span></button>
+<button class="chat-fab" id="chatFab" aria-label="闲聊" style="display:none"><img src="icons/chat-bubble.svg" style="width:22px;height:22px"><span class="unread" id="chatUnread" style="display:none">0</span></button>
 <div class="chat-float hidden" id="chatFloat">
   <div class="chat-float-head">
     <span class="title"><img src="icons/chat-bubble.svg" class="ico"> 闲聊</span>
-    <button class="close" onclick="toggleChatFloat()"><img src="icons/close.svg" class="ico-sm"></button>
+    <button class="close" aria-label="关闭闲聊" onclick="toggleChatFloat()"><img src="icons/close.svg" class="ico-sm"></button>
   </div>
   <div class="chat-float-msgs" id="freeChatMsgs">
     <div style="text-align:center;color:var(--muted);font-size:12px;padding:20px 0">随便聊聊～</div>
   </div>
   <div class="chat-float-emojis" id="emojiBar">
-    <button onclick="sendFreeMsg('😂', true)" title="大笑"><img src="icons/face-laugh.svg" style="width:20px;height:20px;vertical-align:middle"></button>
-    <button onclick="sendFreeMsg('🤣', true)" title="爆笑"><img src="icons/face-rofl.svg" style="width:20px;height:20px;vertical-align:middle"></button>
-    <button onclick="sendFreeMsg('😅', true)" title="尴尬"><img src="icons/face-sweat.svg" style="width:20px;height:20px;vertical-align:middle"></button>
-    <button onclick="sendFreeMsg('😱', true)" title="震惊"><img src="icons/face-shock.svg" style="width:20px;height:20px;vertical-align:middle"></button>
-    <button onclick="sendFreeMsg('🤔', true)" title="困惑"><img src="icons/face-think.svg" style="width:20px;height:20px;vertical-align:middle"></button>
-    <button onclick="sendFreeMsg('💡', true)" title="聪明"><img src="icons/face-bulb.svg" style="width:20px;height:20px;vertical-align:middle"></button>
-    <button onclick="sendFreeMsg('👏', true)" title="鼓掌"><img src="icons/face-clap.svg" style="width:20px;height:20px;vertical-align:middle"></button>
-    <button onclick="sendFreeMsg('👍', true)" title="点赞"><img src="icons/face-thumbsup.svg" style="width:20px;height:20px;vertical-align:middle"></button>
-    <button onclick="sendFreeMsg('🎉', true)" title="庆祝"><img src="icons/party.svg" style="width:20px;height:20px;vertical-align:middle"></button>
-    <button onclick="sendFreeMsg('😭', true)" title="哭了"><img src="icons/face-cry.svg" style="width:20px;height:20px;vertical-align:middle"></button>
-    <button onclick="sendFreeMsg('❤️', true)" title="喜欢"><img src="icons/face-heart.svg" style="width:20px;height:20px;vertical-align:middle"></button>
-    <button onclick="sendFreeMsg('🔥', true)" title="燃了"><img src="icons/face-fire.svg" style="width:20px;height:20px;vertical-align:middle"></button>
+    <button onclick="sendFreeMsg('😂', true)" title="大笑"><img src="icons/face-laugh.svg" alt=""></button>
+    <button onclick="sendFreeMsg('🤣', true)" title="爆笑"><img src="icons/face-rofl.svg" alt=""></button>
+    <button onclick="sendFreeMsg('😅', true)" title="尴尬"><img src="icons/face-sweat.svg" alt=""></button>
+    <button onclick="sendFreeMsg('😱', true)" title="震惊"><img src="icons/face-shock.svg" alt=""></button>
+    <button onclick="sendFreeMsg('🤔', true)" title="困惑"><img src="icons/face-think.svg" alt=""></button>
+    <button onclick="sendFreeMsg('💡', true)" title="聪明"><img src="icons/face-bulb.svg" alt=""></button>
+    <button onclick="sendFreeMsg('👏', true)" title="鼓掌"><img src="icons/face-clap.svg" alt=""></button>
+    <button onclick="sendFreeMsg('👍', true)" title="点赞"><img src="icons/face-thumbsup.svg" alt=""></button>
+    <button onclick="sendFreeMsg('🎉', true)" title="庆祝"><img src="icons/party.svg" alt=""></button>
+    <button onclick="sendFreeMsg('😭', true)" title="哭了"><img src="icons/face-cry.svg" alt=""></button>
+    <button onclick="sendFreeMsg('❤️', true)" title="喜欢"><img src="icons/face-heart.svg" alt=""></button>
+    <button onclick="sendFreeMsg('🔥', true)" title="燃了"><img src="icons/face-fire.svg" alt=""></button>
   </div>
   <div class="chat-float-input">
-    <input id="freeChatInput" placeholder="发消息..." maxlength="200">
-    <button class="send" id="freeChatSend">发送</button>
+    <input class="input" id="freeChatInput" aria-label="闲聊消息" placeholder="发消息..." maxlength="200">
+    <button class="send btn btn-gold" id="freeChatSend">发送</button>
   </div>
 </div>
 
@@ -2430,17 +1718,7 @@ $('joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('joinB
 $('hostName').addEventListener('keydown', e => { if (e.key === 'Enter') $('createBtn').click(); });
 </script>
 
-
-
-
 <div class="icp-footer"><a href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备2026042014号</a></div>
-<style>
-.icp-footer{ text-align:center; padding:18px 16px calc(env(safe-area-inset-bottom) + 14px); font-size:11px; color:var(--muted-dim, #6b6352); letter-spacing:.04em; }
-.icp-footer a{ color:inherit; text-decoration:none; }
-.icp-footer a:hover{ color:var(--gold-light, #e8c98a); }
-</style>
-
-
 <nav class="tabbar">
   <a class="tabbar-item" href="index.html"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-home.svg)"></span><span class="tab-lbl">首页</span></a>
   <a class="tabbar-item active" href="multiplayer.html"><span class="tab-ico tab-ico-img" style="--ico:url(icons/tab-room.svg)"></span><span class="tab-lbl">房间</span></a>
