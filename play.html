@@ -241,7 +241,8 @@ async function init(){
 }
 async function askQ(text){
   if(!text){ $('qInput').focus(); return; }
-  chatLog.push({q:text,a:'…',note:'',tag:'…',cls:'ans-irr'});
+  const item={q:text,a:'…',note:'',tag:'…',cls:'ans-irr'};
+  chatLog.push(item);
   renderChat();
   $('qInput').value='';
   try{
@@ -254,7 +255,11 @@ async function askQ(text){
     const last=chatLog[chatLog.length-1];
     last.a=j.ans; last.note=j.note||''; last.tag=tag; last.cls=cls;
     renderChat();
-  }catch(e){ toast('请求失败'); }
+  }catch(e){
+    item.a=''; item.tag='请求失败'; item.cls='ans-no';
+    renderChat();
+    toast('请求失败');
+  }
 }
 function sendQ(){ askQ($('qInput').value.trim()); }
 function revealTruth(){ $('truthCard').classList.add('show'); $('truthCard').scrollIntoView({behavior:'smooth'}); }
