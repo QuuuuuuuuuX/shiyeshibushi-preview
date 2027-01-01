@@ -13,7 +13,8 @@
  * ═══════════════════════════════════════════════════════════ */
 
 /* ── 1. Token ─────────────────────────────────────────────── */
-:root{
+/* .theme-scope：在子树内恢复标准 token，抵消 JS 写在 <html> 上的内联覆盖 */
+:root,.theme-scope{
   color-scheme:dark;
 
   /* 金 */
@@ -172,6 +173,9 @@ button,input,textarea,select{ font:inherit; color:inherit; }
 .btn-ghost:active{ background:var(--gold-wash); }
 .btn-ghost img{ filter:var(--ico-gold); }
 
+.btn-danger{ border-color:rgba(229,138,128,.38); color:var(--danger); }
+.btn-danger:active{ background:rgba(229,138,128,.1); }
+
 .btn-icon{ width:var(--tap); padding:0; border-radius:var(--radius-full); }
 .btn-icon:active{ background:var(--bg-hover); }
 
@@ -245,6 +249,17 @@ button,input,textarea,select{ font:inherit; color:inherit; }
 .input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-wash); }
 textarea.input{ min-height:96px; line-height:var(--leading-normal); resize:vertical; }
 
+.select{
+  min-height:var(--tap-sm); max-width:100%;
+  padding:0 34px 0 var(--space-3);
+  border:1px solid var(--line-strong); border-radius:var(--radius-md);
+  background:var(--bg-deep) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bdb1a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 10px center/16px no-repeat;
+  color:var(--ink);
+  font-size:var(--text-base); /* 16px，防 iOS 聚焦缩放 */
+  -webkit-appearance:none; appearance:none; cursor:pointer;
+}
+.select option{ background:var(--bg-elevated); color:var(--ink); }
+
 /* ── 8. 弹窗 / Sheet ──────────────────────────────────────── */
 /* 结构：.modal-overlay[.show] > .modal-box 或 .sheet */
 .modal-overlay{
@@ -284,6 +299,13 @@ textarea.input{ min-height:96px; line-height:var(--leading-normal); resize:verti
   color:var(--muted);
   font-size:var(--text-sm); line-height:var(--leading-relaxed);
 }
+.notice{
+  margin-bottom:var(--space-3); padding:var(--space-3) var(--space-4);
+  border:1px solid var(--line-strong); border-radius:var(--radius-md);
+  color:var(--ink-dim); font-size:var(--text-sm);
+}
+.notice-danger{ border-color:rgba(229,138,128,.38); background:rgba(229,138,128,.08); }
+.notice-danger b{ color:var(--danger); }
 .skeleton{
   min-height:1em;
   border-radius:var(--radius-sm);
@@ -316,6 +338,7 @@ textarea.input{ min-height:96px; line-height:var(--leading-normal); resize:verti
 @media(hover:hover){
   .btn-primary:hover{ background:#dc9c2b; }
   .btn-ghost:hover{ border-color:var(--gold-line); background:var(--gold-wash); }
+  .btn-danger:hover{ background:rgba(229,138,128,.1); }
   .btn-icon:hover{ background:var(--bg-hover); }
   .card-link:hover{ background:var(--bg-hover); border-color:var(--line-strong); }
   .chip:hover{ border-color:var(--gold-line); color:var(--gold-light); }
