@@ -5,7 +5,7 @@
    - /api/ 请求：永不缓存（游戏数据必须实时）
    更新：每次发新版时改 CACHE 版本号即可强制换新缓存
 */
-const CACHE = 'turtle-soup-v10';
+const CACHE = 'turtle-soup-v11';
 const STATIC_ASSETS = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const STATIC_ASSETS = [
   './community.html',
   './create.html',
   './play.html',
+  './theme.css',
   './icon-192.png',
   './icon-512.png',
   './icon-180.png',
@@ -67,7 +68,7 @@ self.addEventListener('fetch', (e) => {
   }
 
   // 题库/公共数据：网络优先（本地改完题库刷新即生效，不用等版本号）
-  if (/\/(soups\.js|soup_examples\.js|badwords\.json|common\.js|tabbar\.css)$/.test(url.pathname)) {
+  if (/\/(soups\.js|soup_examples\.js|badwords\.json|common\.js|theme\.css|tabbar\.css)$/.test(url.pathname)) {
     e.respondWith(
       fetch(req)
         .then((res) => {

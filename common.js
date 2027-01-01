@@ -58,8 +58,12 @@
     var el = root.__toastEl;
     if (!el) {
       el = document.createElement('div');
-      el.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;z-index:9999;pointer-events:none;transition:opacity .3s;max-width:80vw;text-align:center;line-height:1.5';
+      el.className = 'toast';
       document.body.appendChild(el);
+      // 样式在 theme.css；尚未引入 theme.css 的页面沿用旧内联样式，全站迁移后可删
+      if (getComputedStyle(el).position !== 'fixed') {
+        el.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.85);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;z-index:9999;pointer-events:none;transition:opacity .3s;max-width:80vw;text-align:center;line-height:1.5';
+      }
       root.__toastEl = el;
     }
     el.innerHTML = renderIcons(msg);

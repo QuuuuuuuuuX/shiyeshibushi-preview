@@ -1,0 +1,330 @@
+/* ═══════════════════════════════════════════════════════════
+ * theme.css —— 「是也不是」全站设计系统
+ * 气质：深夜推理沙龙。安静的暗场、温润的金、克制的边框。
+ *
+ * 引入顺序：theme.css → tabbar.css → 页面自己的 <style>
+ * 目录：1 Token  2 基础  3 按钮  4 卡片  5 Chip  6 Badge
+ *       7 输入  8 弹窗/Sheet  9 分割线/空态/骨架  10 Toast  11 动效
+ *
+ * 约定：
+ * - 金色只给「可行动 / 当前态 / 重点」，不做装饰
+ * - 层级靠表面明度区分，不靠发光和重阴影
+ * - 可点元素高度不低于 --tap（44px）或 --tap-sm（40px）
+ * ═══════════════════════════════════════════════════════════ */
+
+/* ── 1. Token ─────────────────────────────────────────────── */
+:root{
+  color-scheme:dark;
+
+  /* 金 */
+  --gold:#d0901e;
+  --gold-light:#eabb79;
+  --gold-dim:#936823;
+  --gold-dark:#664610;
+  --gold-wash:rgba(208,144,30,.10);      /* 选中态底色 */
+  --gold-line:rgba(208,144,30,.38);      /* 强调边框 */
+  --on-gold:#1a1106;                     /* 金底上的文字 */
+
+  /* 文字（对比度均以 --bg-card 为底校验） */
+  --ink:#ece3d6;                         /* 标题、正文 */
+  --ink-dim:#bdb1a0;                     /* 次级正文 */
+  --muted:#9c8f7d;                       /* 元信息 */
+  --muted-dim:#827666;                   /* 最弱：占位、页脚 */
+
+  /* 表面：暖调深棕，永不纯黑，逐级提亮 */
+  --bg-deep:#100b05;                     /* 凹陷：输入框 */
+  --bg:#161009;                          /* 页面 */
+  --bg-card:#1e170e;                     /* 卡片 */
+  --bg-hover:#271e13;                    /* 卡片悬停/按下 */
+  --bg-elevated:#251c11;                 /* 弹窗、Sheet、Toast */
+  --scrim:rgba(10,6,2,.74);              /* 遮罩 */
+
+  /* 边框 */
+  --line:rgba(214,186,142,.12);
+  --line-strong:rgba(214,186,142,.22);
+
+  /* 语义色（作文字用时均 ≥ 4.5:1） */
+  --green:#7dbb86;
+  --red:#e58a80;
+  --teal:#7cc0b0;
+  --blue:#8fb4dc;
+  --purple:#b9a0dd;
+  --amber:#e0a84e;
+  --success:var(--green);
+  --danger:var(--red);
+  --warning:var(--amber);
+  --info:var(--blue);
+
+  /* 字体：只用系统字体 */
+  --font-display:"Songti SC","Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun",serif;
+  --font-body:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+
+  /* 字阶：16px 基准，约 1.2 倍率，小字号收紧到可读下限 */
+  --text-2xs:.6875rem;                   /* 11 仅 tab 标签 */
+  --text-xs:.75rem;                      /* 12 元信息 */
+  --text-sm:.875rem;                     /* 14 次级正文 */
+  --text-base:1rem;                      /* 16 正文、输入框（防 iOS 聚焦缩放） */
+  --text-lg:1.1875rem;                   /* 19 区块标题 */
+  --text-xl:1.4375rem;                   /* 23 弹窗标题 */
+  --text-2xl:1.75rem;                    /* 28 页面标题 */
+  --text-3xl:2.125rem;                   /* 34 */
+
+  --leading-tight:1.35;
+  --leading-normal:1.65;
+  --leading-relaxed:1.8;
+  --tracking-title:.04em;
+  --tracking-wide:.1em;
+
+  /* 间距：4pt 节奏 */
+  --space-1:4px;   --space-2:8px;   --space-3:12px;
+  --space-4:16px;  --space-5:20px;  --space-6:24px;
+  --space-7:32px;  --space-8:40px;  --space-9:48px;
+  --space-10:64px;
+
+  /* 点击目标 */
+  --tap:44px;
+  --tap-sm:40px;
+
+  /* 圆角 */
+  --radius-sm:8px;
+  --radius-md:12px;
+  --radius-lg:16px;
+  --radius-xl:22px;
+  --radius-full:9999px;
+
+  /* 阴影：只给真正浮起的层 */
+  --shadow-sm:0 1px 2px rgba(6,3,0,.3);
+  --shadow-md:0 6px 20px rgba(6,3,0,.36);
+  --shadow-lg:0 20px 56px rgba(6,3,0,.52);
+
+  /* 动效 */
+  --ease-out-quart:cubic-bezier(.25,1,.5,1);
+  --ease-out-quint:cubic-bezier(.22,1,.36,1);
+  --ease-out-expo:cubic-bezier(.16,1,.3,1);
+  --ease-in-out:cubic-bezier(.65,0,.35,1);
+  --duration-instant:120ms;
+  --duration-fast:200ms;
+  --duration-normal:320ms;
+  --duration-slow:480ms;
+
+  /* 层级 */
+  --z-tabbar:100;
+  --z-overlay:200;
+  --z-toast:9999;
+
+  /* 白色线性图标（<img>）着色 */
+  --ico-gold:brightness(.68) sepia(1) saturate(2.1) hue-rotate(-10deg);
+  --ico-dim:brightness(.68) sepia(.3);
+  --ico-dark:brightness(0) opacity(.86);
+
+  /* 旧页面 token 别名：迁移时可直接删掉页面里的 :root */
+  --card:var(--bg-card);
+  --card-hover:var(--bg-hover);
+  --shadow:var(--shadow-md);
+}
+
+/* ── 2. 基础 ──────────────────────────────────────────────── */
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+html{ -webkit-text-size-adjust:100%; text-size-adjust:100%; background:var(--bg); }
+body{
+  min-height:100vh;
+  min-height:100dvh;
+  font-family:var(--font-body);
+  font-size:var(--text-base);
+  line-height:var(--leading-normal);
+  color:var(--ink);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  -webkit-tap-highlight-color:transparent;
+}
+button,input,textarea,select{ font:inherit; color:inherit; }
+:focus-visible{ outline:2px solid var(--gold-light); outline-offset:2px; }
+
+/* ── 3. 按钮 ──────────────────────────────────────────────── */
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2);
+  min-height:var(--tap);
+  padding:var(--space-2) var(--space-5);
+  border:1px solid transparent;
+  border-radius:var(--radius-md);
+  background:transparent;
+  color:var(--ink);
+  font-size:var(--text-base); font-weight:600; line-height:1.4;
+  letter-spacing:var(--tracking-title);
+  text-decoration:none;
+  cursor:pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    border-color var(--duration-fast) var(--ease-out-quart),
+    transform var(--duration-instant) var(--ease-out-quart);
+}
+.btn:active{ transform:scale(.98); }
+.btn:disabled,.btn[aria-disabled="true"]{ opacity:.45; pointer-events:none; }
+.btn-block{ width:100%; }
+
+.btn-primary{ background:var(--gold); color:var(--on-gold); }
+.btn-primary:active{ background:#bd8118; }
+.btn-primary img{ filter:var(--ico-dark); }
+
+.btn-ghost{ border-color:var(--line-strong); color:var(--gold-light); }
+.btn-ghost:active{ background:var(--gold-wash); }
+.btn-ghost img{ filter:var(--ico-gold); }
+
+.btn-icon{ width:var(--tap); padding:0; border-radius:var(--radius-full); }
+.btn-icon:active{ background:var(--bg-hover); }
+
+/* ── 4. 卡片 ──────────────────────────────────────────────── */
+.card{
+  border:1px solid var(--line);
+  border-radius:var(--radius-lg);
+  background:var(--bg-card);
+  padding:var(--space-4);
+}
+.card-link{
+  color:inherit; text-decoration:none; cursor:pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    border-color var(--duration-fast) var(--ease-out-quart);
+}
+.card-link:active{ background:var(--bg-hover); }
+
+/* ── 5. Chip（可选中的筛选项）─────────────────────────────── */
+.chip{
+  display:inline-flex; align-items:center; justify-content:center; gap:var(--space-1);
+  flex:0 0 auto;
+  min-height:var(--tap-sm);
+  padding:var(--space-1) var(--space-4);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-full);
+  background:transparent;
+  color:var(--ink-dim);
+  font-size:var(--text-sm); line-height:1.4;
+  cursor:pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-out-quart),
+    border-color var(--duration-fast) var(--ease-out-quart),
+    color var(--duration-fast) var(--ease-out-quart);
+}
+.chip:active{ background:var(--bg-hover); }
+.chip.on{ background:var(--gold-wash); border-color:var(--gold); color:var(--gold-light); font-weight:600; }
+
+/* ── 6. Badge（只读标签）──────────────────────────────────── */
+.badge{
+  display:inline-flex; align-items:center; gap:3px;
+  padding:1px var(--space-2);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-sm);
+  color:var(--muted);
+  font-size:var(--text-xs); line-height:1.5;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.badge-gold{ color:var(--gold-light); border-color:var(--gold-line); }
+.badge-success{ color:var(--success); }
+.badge-danger{ color:var(--danger); }
+
+/* ── 7. 输入 ──────────────────────────────────────────────── */
+.input{
+  display:block; width:100%;
+  min-height:var(--tap);
+  padding:var(--space-2) var(--space-4);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-md);
+  background:var(--bg-deep);
+  color:var(--ink);
+  font-size:var(--text-base); line-height:1.5;
+  outline:none;
+  -webkit-appearance:none; appearance:none;
+  transition:
+    border-color var(--duration-fast) var(--ease-out-quart),
+    box-shadow var(--duration-fast) var(--ease-out-quart);
+}
+.input::placeholder{ color:var(--muted-dim); opacity:1; }
+.input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px var(--gold-wash); }
+textarea.input{ min-height:96px; line-height:var(--leading-normal); resize:vertical; }
+
+/* ── 8. 弹窗 / Sheet ──────────────────────────────────────── */
+/* 结构：.modal-overlay[.show] > .modal-box 或 .sheet */
+.modal-overlay{
+  position:fixed; inset:0; z-index:var(--z-overlay);
+  display:none; align-items:center; justify-content:center;
+  padding:var(--space-4);
+  background:var(--scrim);
+}
+.modal-overlay.show{ display:flex; animation:fade-in var(--duration-fast) var(--ease-out-quart); }
+.modal-box{
+  width:100%; max-width:380px;
+  max-height:100%; overflow-y:auto; overscroll-behavior:contain;
+  padding:var(--space-6) var(--space-5);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-xl);
+  background:var(--bg-elevated);
+  box-shadow:var(--shadow-lg);
+  animation:rise-in var(--duration-normal) var(--ease-out-quint);
+}
+.modal-overlay.is-sheet{ align-items:flex-end; padding:0; }
+.sheet{
+  width:100%; max-width:520px;
+  max-height:86vh; overflow-y:auto; overscroll-behavior:contain;
+  padding:var(--space-5) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-5));
+  border:1px solid var(--line-strong); border-bottom:0;
+  border-radius:var(--radius-xl) var(--radius-xl) 0 0;
+  background:var(--bg-elevated);
+  box-shadow:var(--shadow-lg);
+  animation:sheet-in var(--duration-normal) var(--ease-out-quint);
+}
+
+/* ── 9. 分割线 / 空态 / 骨架 ──────────────────────────────── */
+.divider{ height:1px; border:0; margin:var(--space-5) 0; background:var(--line); }
+.empty-state{
+  padding:var(--space-9) var(--space-4);
+  text-align:center;
+  color:var(--muted);
+  font-size:var(--text-sm); line-height:var(--leading-relaxed);
+}
+.skeleton{
+  min-height:1em;
+  border-radius:var(--radius-sm);
+  background:var(--bg-hover);
+  animation:skeleton-pulse 1.6s var(--ease-in-out) infinite alternate;
+}
+
+/* ── 10. Toast（common.js 创建元素，透明度由 JS 控制）─────── */
+.toast{
+  position:fixed; top:50%; left:50%; z-index:var(--z-toast);
+  transform:translate(-50%,-50%);
+  width:max-content; max-width:80vw;
+  padding:var(--space-3) var(--space-5);
+  border:1px solid var(--line-strong);
+  border-radius:var(--radius-md);
+  background:var(--bg-elevated);
+  box-shadow:var(--shadow-md);
+  color:var(--ink);
+  font-size:var(--text-sm); line-height:1.5; text-align:center;
+  pointer-events:none;
+  transition:opacity .3s;
+}
+
+/* ── 11. 动效 ─────────────────────────────────────────────── */
+@keyframes fade-in{ from{ opacity:0; } }
+@keyframes rise-in{ from{ opacity:0; transform:translateY(8px); } }
+@keyframes sheet-in{ from{ transform:translateY(100%); } }
+@keyframes skeleton-pulse{ to{ opacity:.45; } }
+
+@media(hover:hover){
+  .btn-primary:hover{ background:#dc9c2b; }
+  .btn-ghost:hover{ border-color:var(--gold-line); background:var(--gold-wash); }
+  .btn-icon:hover{ background:var(--bg-hover); }
+  .card-link:hover{ background:var(--bg-hover); border-color:var(--line-strong); }
+  .chip:hover{ border-color:var(--gold-line); color:var(--gold-light); }
+}
+
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-delay:0s!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
