@@ -7,7 +7,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico" type="image/x-icon">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#100e0a">
+<meta name="theme-color" content="#161009">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,417 +15,131 @@
 <script>
 window.addEventListener('load',function(){if('serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(function(){})}});
 </script>
-<link rel="preconnect" href="https://fonts.loli.net">
-<link rel="preconnect" href="https://gstatic.loli.net" crossorigin>
-<link href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="tabbar.css">
 <style>
-  /* ═══════════════════════════════════════════
-     Impeccable Design System — 社区页
-     ═══════════════════════════════════════════ */
+  /* 社区页专属样式。token 与通用组件见 theme.css
+     帖子由 JS 拼接并带少量内联样式，个别 !important 只为覆盖它们 */
+  .ico,.ico-sm,.ico-em{ filter:var(--ico-gold); }
+  .wrap{ max-width:640px; margin:0 auto; padding:calc(env(safe-area-inset-top) + var(--space-1)) var(--space-4) 0; }
 
-  :root{
-    --hue: 75;
-    --gold: #d0901e;
-    --gold-light: #eabb79;
-    --gold-dim: #6f4e1a;
-    --ink: #e6dcd0;
-    --muted: #857867;
-    --muted-dim: #554b3e;
-    --bg-deep: #0f0801;
-    --card: #190f03;
-    --line: rgba(113, 96, 74, 0.3);
-    --line-strong: rgba(116, 95, 67, 0.5);
-
-    --red: #bd413f;
-    --green: #419547;
-
-    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-    --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.35);
-    --shadow-glow: 0 0 20px rgba(208, 144, 30, 0.15);
-
-    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
-    --ease-out-quint: cubic-bezier(0.2, 1, 0.4, 1);
-    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-
-    --duration-instant: 100ms;
-    --duration-fast: 220ms;
-    --duration-normal: 350ms;
-
-    --font-display: 'Noto Serif SC', 'LXGW WenKai', serif;
-    --font-body: 'LXGW WenKai', 'PingFang SC', sans-serif;
-
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 20px;
-    --radius-full: 999px;
-  }
-
-  *,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
-  html{ scroll-behavior: smooth; }
-  body{
-    font-family: var(--font-body);
-    color: var(--ink); min-height:100vh;
-    background:
-      radial-gradient(ellipse at 15% 0%, rgba(101, 131, 163, 0.07) 0%, transparent 50%),
-      linear-gradient(180deg, #070200 0%, #100700 40%, #130c03 100%);
-    -webkit-font-smoothing: antialiased;
-  }
-
-  .wrap{ max-width:680px; margin:0 auto; padding: calc(env(safe-area-inset-top) + 18px) 20px 44px; }
-
-  .top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:22px; gap:10px; flex-wrap:wrap; }
-  .top h1{
-    font-family: var(--font-display);
-    font-size: clamp(20px, 2.8vw, 24px);
-    color: var(--gold-light);
-    font-weight:700;
-    letter-spacing:0.5px;
-    margin:0 auto;
-  }
-  .top .right{ display:flex; gap:9px; }
-  /* ── 返回按钮（统一导航） ── */
+  /* ── 页头 ── */
+  .top{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-2); }
   .back-link{
-    color: var(--muted);
-    text-decoration:none;
-    font-size: clamp(12px, 1.5vw, 13px);
-    padding:6px 14px;
-    border:1px solid var(--line);
-    border-radius: var(--radius-full);
-    transition: all var(--duration-instant) var(--ease-out-quart);
-    font-weight:500;
-    white-space:nowrap;
+    display:inline-flex; align-items:center; gap:var(--space-2);
+    min-height:var(--tap); margin-left:calc(var(--space-2) * -1); padding:0 var(--space-2);
+    border-radius:var(--radius-full); font-size:var(--text-sm); color:var(--ink-dim); text-decoration:none; white-space:nowrap;
   }
-  .back-link:hover{
-    color: var(--gold-light);
-    border-color: var(--gold);
-    background: rgba(208,144,30,.06);
+  .top .right{ display:flex; gap:var(--space-2); }
+  .top .btn{ padding:0 var(--space-4); font-size:var(--text-sm); white-space:nowrap; }
+  .top .btn-ghost{ border-color:transparent; padding:0 var(--space-2); color:var(--ink-dim); font-weight:400; }
+  .top h1{
+    flex:1 0 100%; margin-top:var(--space-3);
+    font-family:var(--font-display); font-size:var(--text-2xl); font-weight:700;
+    line-height:var(--leading-tight); letter-spacing:var(--tracking-title);
   }
+  .stats{ margin:var(--space-1) 0 var(--space-5); font-size:var(--text-sm); color:var(--muted); font-variant-numeric:tabular-nums; }
 
-  /* ── 按钮系统 ── */
-  .btn{
-    display:inline-block;
-    border:none;
-    cursor:pointer;
-    font-family: inherit;
-    font-weight:600;
-    background: linear-gradient(135deg, var(--gold), #845a0f);
-    color: var(--bg-deep);
-    font-size: clamp(13px, 1.5vw, 14px);
-    padding:10px 18px;
-    border-radius: var(--radius-md);
-    text-decoration:none;
-    transition: all var(--duration-instant) var(--ease-out-quart);
-    position:relative;
-    overflow:hidden;
-    letter-spacing:0.3px;
-  }
-  .post-btn{
-    font-size: clamp(14px, 1.8vw, 16px);
-    padding:12px 24px;
-    box-shadow: 0 4px 16px rgba(208,144,30,0.3);
-  }
-  .post-btn:hover{ transform:translateY(-1px); }
-  .btn::after{    content:'';
-    position:absolute;
-    inset:0;
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), transparent);
-    opacity:0;
-    transition: opacity var(--duration-fast) var(--ease-out-quart);
-  }
-  .btn:hover::after{ opacity:1; transform: translateY(-1px); box-shadow: var(--shadow-glow); }
-  .btn:active{ transform: scale(0.98); }
-
-  .btn-ghost{
-    background: transparent;
-    border:1.5px solid var(--line);
-    color: var(--muted);
-    font-weight:500;
-  }
-  .btn-ghost:hover{
-    color: var(--gold-light);
-    border-color: rgba(188, 152, 101, 0.35);
-    background: rgba(173, 155, 131, 0.04);
-    box-shadow: none !important;
-  }
-
-  .stats{
-    font-size: clamp(11px, 1.4vw, 12px);
-    color: var(--muted);
-    margin-bottom:18px;
-    letter-spacing:0.3px;
-  }
-
-  /* ── 帖子卡片 ── */
+  /* ── 帖子 ── */
   .post{
-    background: var(--card);
-    border:1px solid var(--line);
-    border-radius: var(--radius-lg);
-    padding:20px;
-    margin-bottom:15px;
-    transition:
-      transform var(--duration-fast) var(--ease-out-quart),
-      border-color var(--duration-fast) var(--ease-out-quart),
-      box-shadow var(--duration-fast) var(--ease-out-quart);
-    animation: postIn var(--duration-normal) var(--ease-out-quint) both;
+    margin-bottom:var(--space-3); padding:var(--space-4);
+    border:1px solid var(--line); border-radius:var(--radius-lg); background:var(--bg-card);
   }
-  .post:nth-child(even){ animation-delay: 60ms; }
-  @keyframes postIn{
-    0%{ opacity:0; transform: translateY(14px) scale(0.98); }
-    100%{ opacity:1; transform: translateY(0) scale(1); }
-  }
-
-  .post:hover{
-    border-color: rgba(188, 152, 101, 0.4);
-    box-shadow: var(--shadow-sm);
-    transform: translateY(-2px);
-  }
-
-  .post-head{ display:flex; align-items:center; gap:11px; margin-bottom:11px; }
+  .post-head{ display:flex; align-items:center; gap:var(--space-3); margin-bottom:var(--space-3); }
+  .post-head > div:last-child{ min-width:0; }
   .avatar{
-    width:38px; height:38px;
-    border-radius:50%;
-    background: linear-gradient(135deg, rgba(188, 152, 101, 0.2), rgba(173, 155, 131, 0.05));
-    border:1.5px solid rgba(188, 152, 101, 0.25);
-    display:flex; align-items:center; justify-content:center;
-    font-size:19px;
-    flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+    width:40px; height:40px; border:1px solid var(--line-strong); border-radius:50%;
+    background:var(--bg-hover); font-size:24px; line-height:1;
   }
-  .author{ font-size: clamp(14px, 1.7vw, 15px); color: var(--gold-light); font-weight:600; }
-  .time{ font-size: clamp(10px, 1.3vw, 11px); color: var(--muted); }
+  .author{ font-weight:600; line-height:1.4; overflow-wrap:anywhere; }
+  .time{ font-size:var(--text-xs); color:var(--muted); }
+  .post-content{ margin-bottom:var(--space-3); line-height:1.75; white-space:pre-wrap; overflow-wrap:anywhere; }
 
-  .post-content{
-    font-size: clamp(13px, 1.6vw, 14px);
-    color: var(--ink);
-    line-height:1.75;
-    margin-bottom:13px;
-    white-space:pre-wrap;
-    word-break:break-word;
-  }
-
-  /* ── 汤面卡片（帖子内嵌）── */
-  .soup-card{
-    background: rgba(16, 7, 0, 0.7);
-    border:1px solid rgba(188, 152, 101, 0.2);
-    border-radius: var(--radius-md);
-    padding:16px;
-    margin-bottom:13px;
-  }
+  /* 附带的汤：凹陷的题笺，衬线体与帖子正文区分 */
+  .soup-card{ margin-bottom:var(--space-2); padding:var(--space-4); border-radius:var(--radius-md); background:var(--bg-deep); }
   .soup-card .st{
-    font-family: var(--font-display);
-    font-size: clamp(14px, 1.8vw, 15px);
-    font-weight:600;
-    color: var(--gold-light);
-    margin-bottom:7px;
+    font-family:var(--font-display); font-size:var(--text-lg); font-weight:700;
+    line-height:1.45; letter-spacing:var(--tracking-title); color:var(--gold-light); overflow-wrap:anywhere;
   }
   .soup-card .ss{
-    font-size: clamp(12px, 1.5vw, 13px);
-    color: var(--muted);
-    line-height:1.75;
-    margin-bottom:11px;
-    display:-webkit-box;
-    -webkit-line-clamp:3;
-    -webkit-box-orient:vertical;
-    overflow:hidden;
+    display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden;
+    margin:var(--space-2) 0 var(--space-3);
+    font-family:var(--font-display); line-height:1.85; color:var(--ink-dim); overflow-wrap:anywhere;
   }
-  .soup-card .badges{ display:flex; gap:7px; flex-wrap:wrap; margin-bottom:11px; }
+  .badges{ display:flex; flex-wrap:wrap; gap:var(--space-2); margin-bottom:var(--space-3); }
+  .badge.diff{ color:var(--gold-light); border-color:var(--gold-line); }
 
-  .badge{
-    font-size: clamp(10px, 1.2vw, 11px);
-    padding:3px 10px;
-    border-radius: 7px;
-    border:1.5px solid var(--line);
-    color: var(--muted);
-    font-weight:500;
-  }
-  .badge.diff{ color: var(--gold); border-color: rgba(188, 152, 101, 0.28); }
-
-  .post-actions{ display:flex; gap:9px; flex-wrap:wrap; align-items:center; }
+  .post-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
   .mini-btn{
-    display:inline-block;
-    padding:8px 16px;
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-sm);
-    font-size: clamp(12px, 1.5vw, 13px);
-    cursor:pointer;
-    background: transparent;
-    color: var(--muted);
-    font-family: inherit;
-    text-decoration:none;
-    transition: all var(--duration-instant) var(--ease-out-quart);
-    font-weight:500;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    min-height:var(--tap-sm); padding:0 var(--space-3);
+    border:1px solid var(--line-strong); border-radius:var(--radius-full);
+    background:transparent; color:var(--ink-dim); font-size:var(--text-sm); text-decoration:none;
+    font-variant-numeric:tabular-nums; cursor:pointer;
+    transition:background-color var(--duration-fast) var(--ease-out-quart),border-color var(--duration-fast) var(--ease-out-quart);
   }
-  .mini-btn:hover{
-    color: var(--gold-light);
-    border-color: rgba(188, 152, 101, 0.35);
-    background: rgba(173, 155, 131, 0.06);
-    transform: translateY(-1px);
-  }
+  .mini-btn:active{ background:var(--bg-hover); }
   .mini-btn.play{
-    background: linear-gradient(135deg, var(--gold), #845a0f);
-    color: var(--bg-deep);
-    border:none;
-    font-weight:700;
+    flex:1; min-height:var(--tap); border-color:var(--gold); border-radius:var(--radius-md);
+    background:var(--gold-wash); color:var(--gold-light); font-weight:600;
   }
-  .mini-btn.play:hover{ filter:brightness(1.06); color: var(--bg-deep); }
-  .mini-btn.liked{ color: var(--red); border-color: rgba(173, 82, 77, 0.3); }
-  .mini-btn.report{ margin-left:auto; }
-  .mini-btn.report:hover{ color: var(--red); border-color: rgba(173, 82, 77, 0.3); }
+  .mini-btn.liked{ border-color:var(--gold); background:var(--gold-wash); color:var(--gold-light); }
+  .mini-btn.report{ margin-left:auto; margin-right:calc(var(--space-3) * -1); border-color:transparent; color:var(--muted); }
+  .mini-btn.report img{ filter:var(--ico-dim); }
+  .mini-btn:disabled{ cursor:default; }
 
-  .empty{
-    text-align:center;
-    padding:64px 22px;
-    color: var(--muted);
-  }
-  .empty .big{ font-size:52px; margin-bottom:14px; }
+  .empty{ padding:var(--space-10) var(--space-4); text-align:center; color:var(--ink-dim); }
+  .empty .big{ margin-bottom:var(--space-3); }
+  .empty .ico-lg{ width:44px; height:44px; filter:var(--ico-gold); }
+  .empty p[style]{ font-size:var(--text-sm)!important; color:var(--muted); }
+  .empty.waiting{ animation:skeleton-pulse 1.6s var(--ease-in-out) infinite alternate; }
 
-  @keyframes toastUp{
-    0%{ opacity:0; transform: translateX(-50%) translateY(10px); }
-    100%{ opacity:1; transform: translateX(-50%) translateY(0); }
-  }
-
-  /* ═══════════════════════════════════
-     模态框
-     ═══════════════════════════════════ */
-  .mask{
-    position:fixed;
-    inset:0;
-    background: rgba(0, 0, 0, 0.82);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    z-index:200;
-    display:none;
-    align-items:center;
-    justify-content:center;
-    padding:16px;
-  }
-  .mask.show{ display:flex; animation: maskFadeIn var(--duration-fast) var(--ease-out-quart); }
-  @keyframes maskFadeIn{ 0%{opacity:0} 100%{opacity:1} }
-
-  .box{
-    width:min(440px,100%);
-    max-height:90vh;
-    overflow-y:auto;
-    background: var(--card);
-    border:1.5px solid rgba(188, 152, 101, 0.28);
-    border-radius: var(--radius-xl);
-    padding:22px;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
-    animation: boxSlideUp var(--duration-normal) var(--ease-out-expo);
-  }
-  @keyframes boxSlideUp{
-    0%{ opacity:0; transform: translateY(30px) scale(0.96); }
-    100%{ opacity:1; transform: translateY(0) scale(1); }
-  }
+  /* ── 发帖 / 反馈弹窗 ── */
+  .box{ max-width:440px; }
   .box h2{
-    font-family: var(--font-display);
-    font-size: clamp(16px, 2vw, 17px);
-    color: var(--gold-light);
-    margin-bottom:16px;
-    font-weight:600;
+    display:flex; align-items:center; gap:var(--space-2); margin-bottom:var(--space-4);
+    font-family:var(--font-display); font-size:var(--text-xl); font-weight:700; line-height:var(--leading-tight);
   }
-
-  textarea{
-    width:100%;
-    background: rgba(16, 7, 0, 0.8);
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-md);
-    color: var(--ink);
-    font-size: clamp(13px, 1.6vw, 14px);
-    padding:12px 14px;
-    outline:none;
-    font-family: inherit;
-    line-height:1.65;
-    resize:vertical;
-    transition: all var(--duration-fast) var(--ease-out-quart);
+  .field-lb{ display:block; margin:var(--space-4) 0 var(--space-2); font-size:var(--text-sm); color:var(--ink-dim); }
+  #soupPick{
+    max-height:190px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+    padding:var(--space-1); border:1px solid var(--line); border-radius:var(--radius-md); background:var(--bg-deep);
   }
-  textarea:focus{
-    border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
-  }
-  textarea::placeholder{ color: var(--muted-dim); }
-
-  .field-lb{ font-size: clamp(11px, 1.4vw, 12px); color: var(--muted); margin:14px 0 7px; font-weight:500; }
-
-  .soup-pick{
-    background: rgba(16, 7, 0, 0.6);
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-md);
-    padding:11px;
-    max-height:190px;
-    overflow-y:auto;
-  }
+  #soupPick > div[style]{ font-size:var(--text-sm)!important; }
+  #soupPick a{ display:inline-block; padding:var(--space-2) var(--space-1); color:var(--gold-light)!important; }
   .soup-pick .item{
-    padding:9px 12px;
-    border-radius: var(--radius-sm);
-    cursor:pointer;
-    font-size: clamp(12px, 1.5vw, 13px);
-    color: var(--ink);
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    transition: all var(--duration-instant) var(--ease-out-quart);
+    display:flex; align-items:center; justify-content:space-between; gap:var(--space-3);
+    min-height:var(--tap); padding:var(--space-2) var(--space-3); border-radius:var(--radius-sm);
+    font-size:var(--text-sm); cursor:pointer;
   }
-  .soup-pick .item:hover{ background: rgba(188, 152, 101, 0.1); }
-  .soup-pick .item.sel{ background: rgba(195, 149, 83, 0.14); color: var(--gold-light); font-weight:600; }
+  .soup-pick .item span:first-child{ min-width:0; overflow-wrap:anywhere; }
+  .soup-pick .item span:last-child{ flex:0 0 auto; font-size:var(--text-xs)!important; }
+  .soup-pick .item.sel{ background:var(--gold-wash); box-shadow:inset 0 0 0 1px var(--gold); color:var(--gold-light); font-weight:600; }
+  .picked{ margin-top:var(--space-2); font-size:var(--text-sm); color:var(--gold-light); overflow-wrap:anywhere; }
+  .picked:empty{ display:none; }
 
-  .picked{ margin-top:9px; font-size: clamp(11px, 1.4vw, 12px); color: var(--gold); font-weight:600; }
+  #fbTypes{ margin-bottom:var(--space-3); }
+  #fbTypes .mini-btn{ flex:1; min-height:var(--tap); border-radius:var(--radius-md); }
+  #fbQuick{ gap:var(--space-2)!important; margin-bottom:var(--space-3)!important; }
+  #fbQuick > span{ flex:1 0 100%; font-size:var(--text-sm)!important; }
+  /* JS 不标记当前类型：快捷理由只在「举报」时显示，据此推出选中态 */
+  #fbTypes:not(:has(~ #fbQuick[style*="display: flex"])) [data-t="建议"],
+  #fbTypes:has(~ #fbQuick[style*="display: flex"]) [data-t="举报"]{
+    border-color:var(--gold); background:var(--gold-wash); color:var(--gold-light); font-weight:600;
+  }
 
-  .actions{ display:flex; gap:11px; margin-top:18px; }
+  .actions{ display:flex; gap:var(--space-2); margin-top:var(--space-5); }
   .actions .btn{ flex:1; }
 
-  input[type=text]{
-    width:100%;
-    background: rgba(16, 7, 0, 0.8);
-    border:1.5px solid var(--line);
-    border-radius: var(--radius-md);
-    color: var(--ink);
-    font-size: clamp(13px, 1.6vw, 14px);
-    padding:11px 14px;
-    outline:none;
-    font-family:inherit;
-    transition: all var(--duration-fast) var(--ease-out-quart);
-  }
-  input[type=text]:focus{
-    border-color: var(--gold);
-    box-shadow: 0 0 0 3px rgba(208, 144, 30, 0.1);
-  }
-  input[type=text]::placeholder{ color: var(--muted-dim); }
+  .icp-footer{ padding:var(--space-4) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-4)); text-align:center; font-size:var(--text-xs); color:var(--muted-dim); }
+  .icp-footer a{ display:inline-block; padding:11px var(--space-1); color:inherit; text-decoration:none; }
 
-  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.3} }
-
-  /* ═══════════════════════════════════
-     移动端适配
-     ═══════════════════════════════════ */
-  @media(max-width:520px){
-    .wrap{ padding:14px 14px 36px; }
-    .top h1{ font-size:19px; }
-    .top .right{ gap:7px; }
-    .btn{ padding:9px 15px; font-size:13px; }
-    .btn-ghost{ padding:8px 13px; font-size:12px; }
-    .post{ padding:16px; border-radius: var(--radius-md); margin-bottom:12px; }
-    .avatar{ width:34px; height:34px; font-size:17px; }
-    .post-content{ font-size:13px; }
-    .soup-card{ padding:13px; }
-    .mini-btn{ padding:7px 13px; font-size:12px; }
-    .box{ padding:18px; border-radius: var(--radius-lg); }
-    textarea{ font-size:16px!important; } /* 防 iOS 缩放 */
+  @media(hover:hover){
+    .back-link:hover,.mini-btn:not(:disabled):hover,.soup-pick .item:hover{ background:var(--bg-hover); }
+    .mini-btn.play:hover{ background:rgba(208,144,30,.18); }
+    .icp-footer a:hover{ color:var(--gold-light); }
   }
-
-  /* ═══════════════════════════════════
-     无障碍：减少动画
-     ═══════════════════════════════════ */
-  @media(prefers-reduced-motion:reduce){
-    *,*::before,*::after{
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-    html{ scroll-behavior:auto; }
-  }
-
-  :focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
-  :focus:not(:focus-visible){ outline:none; }
 </style>
 
 <meta name="description" content="海龟汤玩家社区：围观大家的作品、发帖交流推理心得、举报违规内容。">
@@ -435,7 +149,6 @@ window.addEventListener('load',function(){if('serviceWorker'in navigator){naviga
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://aihgt.site/community.html">
 <meta property="og:image" content="https://aihgt.site/icon-512.png">
-<link rel="stylesheet" href="tabbar.css">
 <script src="wx_share.js"></script>
 <script src="common.js"></script>
 <script>
@@ -448,51 +161,50 @@ if (!location.hash && !/^\?(id|code|daily|post)=/.test(location.search)) {
 <body class="has-tabbar">
 <div class="wrap">
   <div class="top">
-    <a class="back-link" href="index.html#/home"><img src="icons/arrow-back.svg" class="ico"> 返回首页</a>
-    <h1>是也不是 · 社区</h1>
+    <a class="back-link" href="index.html#/home"><img src="icons/arrow-back.svg" class="ico" alt=""> 返回首页</a>
     <div class="right">
-      <button class="btn btn-gold post-btn" onclick="openPost()"><img src="icons/create-pen.svg" class="ico"> 发帖</button>
-      <button class="btn btn-ghost" onclick="openFeedback('建议')"><img src="icons/mail.svg" class="ico"> 反馈</button>
+      <button class="btn btn-ghost" onclick="openFeedback('建议')"><img src="icons/mail.svg" class="ico" alt=""> 反馈</button>
+      <button class="btn btn-gold btn-primary post-btn" onclick="openPost()"><img src="icons/create-pen.svg" class="ico" alt=""> 发帖</button>
     </div>
+    <h1>是也不是 · 社区</h1>
   </div>
   <div class="stats" id="stats">加载中…</div>
-  <div id="list"><div class="empty"><div style="font-size:36px;animation:pulse 1.5s infinite"></div><p style="margin-top:10px">加载帖子中…</p></div></div>
+  <div id="list"><div class="empty waiting"><p>加载帖子中…</p></div></div>
 </div>
 
 <!-- 发帖模态框 -->
-<div class="mask" id="postMask" onclick="if(event.target===this)closePost()">
-  <div class="box">
-    <h2><img src="icons/create-pen.svg" class="ico"> 发帖</h2>
-    <textarea id="postContent" rows="4" placeholder="说说你的看法、心得，或者分享一个好玩的经历…"></textarea>
+<div class="mask modal-overlay" id="postMask" onclick="if(event.target===this)closePost()">
+  <div class="box modal-box" role="dialog" aria-modal="true" aria-label="发帖">
+    <h2><img src="icons/create-pen.svg" class="ico" alt=""> 发帖</h2>
+    <textarea class="input" id="postContent" rows="4" aria-label="帖子内容" placeholder="说说你的看法、心得，或者分享一个好玩的经历…"></textarea>
     <div class="field-lb">附一篇你的作品（可选）</div>
     <div class="soup-pick" id="soupPick"></div>
     <div class="picked" id="pickedSoup"></div>
     <div class="actions">
       <button class="btn btn-ghost" onclick="closePost()">取消</button>
-      <button class="btn" onclick="submitPost()">发布</button>
+      <button class="btn btn-primary" onclick="submitPost()">发布</button>
     </div>
   </div>
 </div>
 
 <!-- 反馈模态框 -->
-<div class="mask" id="fbMask" onclick="if(event.target===this)closeFeedback()">
-  <div class="box">
-    <h2 id="fbTitle"><img src="icons/mail.svg" class="ico"> 反馈</h2>
+<div class="mask modal-overlay" id="fbMask" onclick="if(event.target===this)closeFeedback()">
+  <div class="box modal-box" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+    <h2 id="fbTitle"><img src="icons/mail.svg" class="ico" alt=""> 反馈</h2>
     <div class="soup-pick" style="display:flex;gap:8px" id="fbTypes">
-      <button class="mini-btn" data-t="建议" onclick="setFbType('建议')"><img src="icons/bulb.svg" class="ico-sm"> 建议</button>
-      <button class="mini-btn" data-t="举报" onclick="setFbType('举报')"><img src="icons/flag.svg" class="ico-sm"> 举报</button>
+      <button class="mini-btn" data-t="建议" onclick="setFbType('建议')"><img src="icons/bulb.svg" class="ico-sm" alt=""> 建议</button>
+      <button class="mini-btn" data-t="举报" onclick="setFbType('举报')"><img src="icons/flag.svg" class="ico-sm" alt=""> 举报</button>
     </div>
     <div id="fbQuick" style="display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px"></div>
-    <textarea id="fbContent" rows="4" placeholder="告诉我们你的建议，或举报违规内容…"></textarea>
-    <div class="field-lb">联系方式（选填，方便我们回复你）</div>
-    <input type="text" id="fbContact" placeholder="微信号 / 邮箱 / 手机号">
+    <textarea class="input" id="fbContent" rows="4" aria-label="反馈内容" placeholder="告诉我们你的建议，或举报违规内容…"></textarea>
+    <label class="field-lb" for="fbContact">联系方式（选填，方便我们回复你）</label>
+    <input class="input" type="text" id="fbContact" placeholder="微信号 / 邮箱 / 手机号">
     <div class="actions">
       <button class="btn btn-ghost" onclick="closeFeedback()">取消</button>
-      <button class="btn" onclick="submitFeedback()">提交</button>
+      <button class="btn btn-primary" onclick="submitFeedback()">提交</button>
     </div>
   </div>
 </div>
-
 
 <script>
 const $=id=>document.getElementById(id);
@@ -526,12 +238,12 @@ async function loadPosts(){
       let soupHtml='';
       if(p.soup){
         soupHtml='<div class="soup-card">'+
-          '<div class="st">🐢 '+esc(p.soup.title)+'</div>'+
+          '<div class="st">'+esc(p.soup.title)+'</div>'+
           '<div class="ss">'+esc(p.soup.surface)+'</div>'+
           '<div class="badges">'+
             (p.soup.diff?'<span class="badge diff">'+esc(p.soup.diff)+'</span>':'')+
             (p.soup.type1?'<span class="badge">'+esc(p.soup.type1)+'</span>':'')+
-            '<span class="badge">▶ '+p.plays+' 人玩过</span>'+
+            '<span class="badge">'+p.plays+' 人玩过</span>'+
           '</div>'+
           '<div class="post-actions"><a class="mini-btn play" href="play.html?id='+esc(p.id)+'"><img src="icons/play.svg" class="ico-sm"> 玩这道汤</a></div>'+
         '</div>';
@@ -656,15 +368,7 @@ async function like(id,btn){
 loadPosts();
 </script>
 
-
-
-
 <div class="icp-footer"><a href="https://beian.miit.gov.cn" target="_blank" rel="noopener">沪ICP备2026042014号</a></div>
-<style>
-.icp-footer{ text-align:center; padding:18px 16px calc(env(safe-area-inset-bottom) + 14px); font-size:11px; color:var(--muted-dim, #6b6352); letter-spacing:.04em; }
-.icp-footer a{ color:inherit; text-decoration:none; }
-.icp-footer a:hover{ color:var(--gold-light, #e8c98a); }
-</style>
 
 
 <nav class="tabbar">
